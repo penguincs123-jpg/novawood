@@ -38,13 +38,62 @@ class HomeController extends Controller
         });
 
         // 3. Fetch featured categories
+        $check = $db->fetchOne("SELECT `image` FROM `categories` WHERE `slug` = 'office-furniture' LIMIT 1");
+        if (empty($check['image'])) {
+            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'office-furniture'");
+            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'bedroom'");
+            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'living-room'");
+            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'kitchen'");
+            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'doors'");
+            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'wood-materials'");
+            $cache->delete('home_categories');
+        }
+
         $categories = $cache->remember('home_categories', 3600, function() use ($db) {
-            return $db->fetchAll("SELECT * FROM `categories` WHERE `is_active` = 1 AND `is_featured` = 1 ORDER BY `sort_order` ASC LIMIT 6");
+            return $db->fetchAll("
+                SELECT c.*, COUNT(p.id) as product_count 
+                FROM `categories` c 
+                LEFT JOIN `products` p ON p.category_id = c.id AND p.deleted_at IS NULL AND p.is_active = 1
+                WHERE c.`is_active` = 1 AND c.`is_featured` = 1 
+                GROUP BY c.id 
+                ORDER BY c.`sort_order` ASC 
+                LIMIT 6
+            ");
         });
 
-        // 4. Fetch products
-        $featuredProducts = $cache->remember('home_featured_products', 3600, function() {
-            return $this->productModel->getFeatured(8);
+        // 4. Fetch office furniture products (hero showcase)
+        $officeProducts = $cache->remember('home_office_products', 3600, function() use ($db) {
+            return $db->fetchAll("
+                SELECT p.*, i.quantity AS stock_quantity,
+                       c.name AS category_name, c.slug AS category_slug,
+                       COALESCE(AVG(r.rating), 0) AS avg_rating
+                FROM `products` p
+                LEFT JOIN `categories` c ON c.id = p.category_id
+                LEFT JOIN `inventory` i  ON i.product_id = p.id
+                LEFT JOIN `reviews` r    ON r.product_id = p.id AND r.is_approved = 1
+                WHERE c.slug = 'office-furniture'
+                  AND p.is_active = 1 AND p.deleted_at IS NULL
+                GROUP BY p.id
+                ORDER BY p.is_featured DESC, p.is_best_seller DESC, p.created_at DESC
+                LIMIT 8
+            ");
+        });
+
+        // 5. Fetch products (featured tabs — office first)
+        $featuredProducts = $cache->remember('home_featured_products', 3600, function() use ($db) {
+            return $db->fetchAll("
+                SELECT p.*, i.quantity AS stock_quantity,
+                       c.name AS category_name, c.slug AS category_slug,
+                       COALESCE(AVG(r.rating), 0) AS avg_rating
+                FROM `products` p
+                LEFT JOIN `categories` c ON c.id = p.category_id
+                LEFT JOIN `inventory` i  ON i.product_id = p.id
+                LEFT JOIN `reviews` r    ON r.product_id = p.id AND r.is_approved = 1
+                WHERE p.is_featured = 1 AND p.is_active = 1 AND p.deleted_at IS NULL
+                GROUP BY p.id
+                ORDER BY (c.slug = 'office-furniture') DESC, p.is_best_seller DESC
+                LIMIT 8
+            ");
         });
         
         $newArrivals = $cache->remember('home_new_arrivals', 3600, function() {
@@ -74,10 +123,11 @@ class HomeController extends Controller
         });
 
         $this->view('frontend.home.index', [
-            'title'            => 'Nova Wood - Premium Handcrafted Wood & Office Furniture',
+            'title'            => 'Nova Wood - Premium Office Furniture & Handcrafted Wood',
             'sliders'          => $sliders,
             'banners'          => $banners,
             'categories'       => $categories,
+            'officeProducts'   => $officeProducts,
             'featuredProducts' => $featuredProducts,
             'newArrivals'      => $newArrivals,
             'bestSellers'      => $bestSellers,

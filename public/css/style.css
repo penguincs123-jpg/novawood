@@ -764,6 +764,480 @@ main { min-height: 50vh; }
 /* Static category grid (smaller) */
 .nw-cat-grid .category-luxury-card { height: 220px; }
 
+/* Secondary (smaller) category cards */
+.nw-cat-secondary { height: 200px !important; }
+.nw-cat-secondary .nw-cat-card-title { font-size: 1rem !important; }
+.nw-cat-secondary .nw-cat-card-desc  { display: none; }
+@media (max-width: 576px) { .nw-cat-secondary { height: 170px !important; } }
+
+/* ==========================================================================
+   Office Furniture NAV Highlight
+   ========================================================================== */
+.nw-nav-office-link {
+    font-weight: 700 !important;
+    color: var(--nw-wood) !important;
+    position: relative;
+}
+.nw-nav-office-link::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--nw-wood);
+    border-radius: 2px;
+    opacity: 0.6;
+}
+.nw-mobile-office-link {
+    color: var(--nw-wood) !important;
+    font-weight: 700 !important;
+}
+
+/* ==========================================================================
+   Office Furniture Showcase Section
+   ========================================================================== */
+
+.nw-office-showcase {
+    padding: 100px 0;
+    background: #f8f6f2;
+    position: relative;
+}
+
+/* Section header (title left + CTA right) */
+.nw-office-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 40px;
+}
+@media (max-width: 768px) {
+    .nw-office-header { flex-direction: column; align-items: flex-start; margin-bottom: 28px; }
+    .nw-office-showcase { padding: 60px 0; }
+}
+
+/* Main grid: large hero on left, 3x2 sub-grid on right */
+.nw-office-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+}
+@media (max-width: 991px) { .nw-office-grid { grid-template-columns: 1fr; } }
+
+/* -----------------------------------------------
+   Hero Card (big left card)
+----------------------------------------------- */
+.nw-office-hero-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    display: block;
+    text-decoration: none;
+    min-height: 560px;
+    box-shadow: 0 8px 32px rgba(15,23,42,0.14);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.nw-office-hero-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(15,23,42,0.22);
+}
+.nw-office-hero-card img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.nw-office-hero-card:hover img { transform: scale(1.04); }
+
+.nw-office-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(15,23,42,0.9) 0%, rgba(15,23,42,0.45) 50%, rgba(15,23,42,0.08) 100%);
+    transition: background 0.3s ease;
+    z-index: 1;
+}
+.nw-office-hero-card:hover .nw-office-hero-overlay {
+    background: linear-gradient(to top, rgba(15,23,42,0.95) 0%, rgba(15,23,42,0.55) 55%, rgba(15,23,42,0.12) 100%);
+}
+
+/* Badge */
+.nw-office-hero-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: linear-gradient(135deg, #92400e, #d97706);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    letter-spacing: 0.04em;
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(146,64,14,0.35);
+}
+
+/* Content at bottom */
+.nw-office-hero-content {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 2.2rem 2rem;
+    z-index: 2;
+}
+.nw-office-hero-content h2 {
+    color: #fff;
+    font-family: 'Outfit', 'Cairo', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+}
+.nw-office-hero-content p {
+    color: rgba(255,255,255,0.72);
+    font-size: 0.92rem;
+    margin: 0 0 16px;
+}
+.nw-office-hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #d97706;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.nw-office-hero-card:hover .nw-office-hero-cta {
+    opacity: 1;
+    transform: translateY(0);
+}
+@media (max-width: 576px) { .nw-office-hero-cta { opacity: 1; transform: none; } }
+
+@media (max-width: 991px) {
+    .nw-office-hero-card { min-height: 360px; }
+    .nw-office-hero-content h2 { font-size: 1.8rem; }
+}
+
+/* -----------------------------------------------
+   Sub-Category Grid (3x2 on right)
+----------------------------------------------- */
+.nw-office-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 12px;
+    min-height: 560px;
+}
+@media (max-width: 991px) { .nw-office-sub-grid { min-height: auto; grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 576px)  { .nw-office-sub-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
+
+.nw-office-sub-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    display: block;
+    text-decoration: none;
+    box-shadow: 0 3px 14px rgba(15,23,42,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.nw-office-sub-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 28px rgba(15,23,42,0.18);
+}
+.nw-office-sub-card img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.nw-office-sub-card:hover img { transform: scale(1.06); }
+
+.nw-office-sub-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(15,23,42,0.85) 0%, rgba(15,23,42,0.3) 60%, transparent 100%);
+    z-index: 1;
+}
+
+.nw-office-sub-content {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 1rem 1rem 0.9rem;
+    z-index: 2;
+}
+.nw-office-sub-content h5 {
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.82rem;
+    margin: 0 0 3px;
+    font-family: 'Outfit', 'Cairo', sans-serif;
+    line-height: 1.25;
+}
+.nw-office-sub-content p {
+    color: rgba(255,255,255,0.65);
+    font-size: 0.7rem;
+    margin: 0;
+    line-height: 1.4;
+    display: none;
+}
+.nw-office-sub-card:hover .nw-office-sub-content p { display: block; }
+
+/* -----------------------------------------------
+   Office CTA Banner
+----------------------------------------------- */
+.nw-office-cta-banner {
+    margin-top: 56px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-radius: 20px;
+    padding: 48px 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    box-shadow: 0 8px 32px rgba(15,23,42,0.18);
+}
+.nw-office-cta-text h3 {
+    color: #fff;
+    font-family: 'Outfit', 'Cairo', sans-serif;
+    font-size: 1.85rem;
+    font-weight: 800;
+    margin: 0 0 8px;
+    letter-spacing: -0.015em;
+}
+.nw-office-cta-text p {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.92rem;
+    margin: 0;
+}
+.nw-office-cta-actions {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+}
+@media (max-width: 768px) {
+    .nw-office-cta-banner {
+        flex-direction: column;
+        padding: 36px 28px;
+        text-align: center;
+    }
+    .nw-office-cta-actions { flex-direction: column; width: 100%; }
+    .nw-office-cta-actions .btn { width: 100%; }
+    .nw-office-cta-text h3 { font-size: 1.4rem; }
+}
+
+
+
+/* ==========================================================================
+   Premium Category Section — Nova Wood
+   ========================================================================== */
+
+.nw-category-section {
+    padding: 100px 0;
+    background-color: #f8f6f2;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Subtle wooden texture overlay on section */
+.nw-category-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.04;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.nw-category-section .container { position: relative; z-index: 1; }
+
+/* Card wrapper — the <a> tag */
+.nw-cat-card-wrapper {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+    border-radius: 20px;
+    outline: none;
+}
+
+.nw-cat-card-wrapper:focus-visible .nw-cat-premium-card {
+    box-shadow: 0 0 0 3px #92400e, 0 20px 60px rgba(15,23,42,0.25);
+}
+
+/* The card itself */
+.nw-cat-premium-card {
+    position: relative;
+    height: 320px;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.nw-cat-premium-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+}
+
+/* Full-bleed background image */
+.nw-cat-card-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.nw-cat-premium-card:hover .nw-cat-card-img {
+    transform: scale(1.05);
+}
+
+/* Dark gradient overlay — stronger on hover */
+.nw-cat-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(15, 23, 42, 0.88) 0%,
+        rgba(15, 23, 42, 0.45) 50%,
+        rgba(15, 23, 42, 0.12) 100%
+    );
+    transition: background 0.3s ease;
+    z-index: 1;
+}
+
+.nw-cat-premium-card:hover .nw-cat-card-overlay {
+    background: linear-gradient(
+        to top,
+        rgba(15, 23, 42, 0.93) 0%,
+        rgba(15, 23, 42, 0.55) 55%,
+        rgba(15, 23, 42, 0.18) 100%
+    );
+}
+
+/* Product count badge — top right */
+.nw-cat-count-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #0f172a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 30px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.12);
+    letter-spacing: 0.03em;
+    z-index: 2;
+    white-space: nowrap;
+}
+
+/* Card body — content at bottom */
+.nw-cat-card-body {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1.8rem 1.6rem;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* SVG icon */
+.nw-cat-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    margin-bottom: 4px;
+    transition: transform 0.3s ease, background 0.3s ease;
+    flex-shrink: 0;
+}
+
+.nw-cat-premium-card:hover .nw-cat-card-icon {
+    transform: translateY(-4px);
+    background: rgba(146, 64, 14, 0.75);
+}
+
+/* Category name */
+.nw-cat-card-title {
+    color: #ffffff;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.25;
+    font-family: 'Outfit', 'Cairo', sans-serif;
+    letter-spacing: -0.01em;
+}
+
+/* Short description */
+.nw-cat-card-desc {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.82rem;
+    margin: 0;
+    line-height: 1.5;
+    font-weight: 400;
+}
+
+/* Explore Collection label */
+.nw-cat-explore {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #d97706;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    margin-top: 4px;
+}
+
+.nw-cat-premium-card:hover .nw-cat-explore {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.nw-arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.nw-cat-premium-card:hover .nw-arrow {
+    transform: translateX(4px);
+}
+
+/* Responsive sizes */
+@media (max-width: 991px) {
+    .nw-cat-premium-card { height: 260px; }
+    .nw-cat-card-title { font-size: 1.1rem; }
+    .nw-category-section { padding: 70px 0; }
+}
+
+@media (max-width: 576px) {
+    .nw-cat-premium-card { height: 220px; }
+    .nw-cat-card-title { font-size: 1rem; }
+    .nw-cat-card-body { padding: 1.2rem 1.2rem; }
+    .nw-category-section { padding: 50px 0; }
+    .nw-cat-explore { opacity: 1; transform: none; }
+}
+
 /* ==========================================================================
    Product Cards
    ========================================================================== */
@@ -1825,4 +2299,62 @@ body[dir="rtl"] .nw-search-icon {
 }
 body[dir="rtl"] .nw-search-input {
     padding: 0.55rem 2.5rem 0.55rem 1rem;
+}
+
+/* WhatsApp Floating Button */
+.nw-whatsapp-float {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    width: 60px;
+    height: 60px;
+    background-color: #25D366;
+    color: #FFFFFF !important;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(37, 211, 102, 0.3);
+    z-index: 9999;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s ease, box-shadow 0.3s ease;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nw-whatsapp-float:hover {
+    background-color: #128C7E;
+    transform: scale(1.1) translateY(-2px);
+    box-shadow: 0 12px 28px rgba(37, 211, 102, 0.45);
+}
+
+.nw-whatsapp-float:active {
+    transform: scale(1) translateY(0);
+}
+
+@media (max-width: 576px) {
+    .nw-whatsapp-float {
+        bottom: 20px;
+        right: 20px;
+        width: 52px;
+        height: 52px;
+    }
+    .nw-whatsapp-float svg {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+/* Responsive Cart Product Image */
+.cart-product-img {
+    width: 100px !important;
+    height: 100px !important;
+    border-radius: 12px !important;
+    object-fit: cover;
+}
+
+@media (max-width: 576px) {
+    .cart-product-img {
+        width: 80px !important;
+        height: 80px !important;
+    }
 }

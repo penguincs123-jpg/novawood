@@ -50,14 +50,24 @@ $headerClass = $isHome ? 'nw-header nw-header--hero' : 'nw-header nw-header--sol
             <span class="nw-logo-text" style="display:none;">NOVA WOOD</span>
         </a>
 
-        <!-- Desktop Navigation -->
         <nav class="nw-nav-desktop d-none d-xl-flex mx-auto" aria-label="Main navigation">
             <ul class="nw-nav">
+                <li>
+                    <a class="nw-nav-link nw-nav-office-link" href="<?= base_url('category/office-furniture') ?>">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1" style="vertical-align:-1px"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16"/></svg>
+                        Office Furniture
+                    </a>
+                </li>
                 <li><a class="nw-nav-link" href="<?= base_url('products') ?>">Products</a></li>
                 <li class="dropdown">
                     <a class="nw-nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Categories</a>
                     <ul class="dropdown-menu nw-dropdown-menu">
-                        <li><a class="dropdown-item" href="<?= base_url('category/office-furniture') ?>"><i class="far fa-desktop me-2"></i> Office Desks</a></li>
+                        <li><span class="dropdown-header" style="font-size:0.7rem;color:var(--nw-wood);letter-spacing:0.06em;font-weight:700;">OFFICE</span></li>
+                        <li><a class="dropdown-item" href="<?= base_url('category/office-furniture') ?>"><i class="far fa-desktop me-2"></i> Office Furniture</a></li>
+                        <li><a class="dropdown-item" href="<?= base_url('category/office-desks') ?>"><i class="far fa-table me-2"></i> Executive Desks</a></li>
+                        <li><a class="dropdown-item" href="<?= base_url('category/office-chairs') ?>"><i class="far fa-chair me-2"></i> Office Chairs</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><span class="dropdown-header" style="font-size:0.7rem;color:var(--nw-gray);letter-spacing:0.06em;font-weight:700;">HOME</span></li>
                         <li><a class="dropdown-item" href="<?= base_url('category/living-room') ?>"><i class="far fa-tv me-2"></i> TV Units</a></li>
                         <li><a class="dropdown-item" href="<?= base_url('category/bedroom') ?>"><i class="far fa-moon me-2"></i> Wardrobes & Bedrooms</a></li>
                         <li><a class="dropdown-item" href="<?= base_url('category/kitchen') ?>"><i class="far fa-utensils me-2"></i> Dining & Kitchen</a></li>
@@ -136,8 +146,11 @@ $headerClass = $isHome ? 'nw-header nw-header--hero' : 'nw-header nw-header--sol
     </div>
     <nav aria-label="Mobile navigation" style="display:flex;flex-direction:column;">
         <a class="nw-nav-link" href="<?= base_url() ?>"><i class="fas fa-house me-2 text-muted" style="width:16px;"></i>Home</a>
+        <a class="nw-nav-link nw-mobile-office-link" href="<?= base_url('category/office-furniture') ?>"><i class="fas fa-briefcase me-2" style="width:16px;color:var(--nw-wood);"></i>Office Furniture</a>
         <a class="nw-nav-link" href="<?= base_url('products') ?>"><i class="fas fa-grip me-2 text-muted" style="width:16px;"></i>Products</a>
-        <a class="nw-nav-link" href="<?= base_url('category/office-furniture') ?>"><i class="fas fa-list me-2 text-muted" style="width:16px;"></i>Categories</a>
+        <a class="nw-nav-link" href="<?= base_url('category/bedroom') ?>"><i class="fas fa-bed me-2 text-muted" style="width:16px;"></i>Bedroom</a>
+        <a class="nw-nav-link" href="<?= base_url('category/living-room') ?>"><i class="fas fa-tv me-2 text-muted" style="width:16px;"></i>Living Room</a>
+        <a class="nw-nav-link" href="<?= base_url('category/kitchen') ?>"><i class="fas fa-utensils me-2 text-muted" style="width:16px;"></i>Kitchen</a>
         <a class="nw-nav-link" href="<?= $isHome ? '#projects' : base_url('#projects') ?>"><i class="fas fa-images me-2 text-muted" style="width:16px;"></i>Projects</a>
         <a class="nw-nav-link" href="<?= base_url('about') ?>"><i class="fas fa-circle-info me-2 text-muted" style="width:16px;"></i>About</a>
         <a class="nw-nav-link" href="<?= base_url('contact') ?>"><i class="fas fa-envelope me-2 text-muted" style="width:16px;"></i>Contact</a>

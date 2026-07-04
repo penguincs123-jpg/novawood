@@ -42,7 +42,12 @@
                                     <tr id="cart-row-<?= $item['product_id'] ?>">
                                         <td>
                                             <div class="d-flex align-items-center gap-3">
-                                                <img src="/public/<?= e($item['thumbnail']) ?>" class="rounded cart-product-img" style="width: 60px; height: 60px; object-fit: cover;" onerror="this.src='https://placehold.co/100';">
+                                                <img src="<?= product_image($item['thumbnail'] ?? null, 'medium') ?>" 
+                                                     class="cart-product-img" 
+                                                     alt="<?= e($item['name']) ?>"
+                                                     loading="lazy"
+                                                     style="border-radius: 12px; object-fit: cover;"
+                                                     onerror="this.src='https://placehold.co/100';">
                                                 <div>
                                                     <a href="<?= base_url('products/' . $item['slug']) ?>" class="text-decoration-none text-dark fw-bold small cart-product-name"><?= e($item['name']) ?></a>
                                                     <div class="text-muted small" style="font-size: 0.75rem;">SKU: <?= e($item['sku']) ?></div>

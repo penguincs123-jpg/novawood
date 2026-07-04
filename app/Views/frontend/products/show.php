@@ -81,9 +81,9 @@
                 <!-- Short Desc -->
                 <p class="text-muted mb-4" style="line-height: 1.8; font-size: 0.95rem;"><?= e($product['short_description'] ?: 'Luxury furniture handcrafted with precision and built with premium durability for office spaces, rooms, and living environments.') ?></p>
 
-                <!-- Add to Cart actions -->
-                <?php if ($product['stock_quantity'] > 0): ?>
-                    <div class="d-flex gap-3 align-items-center mb-5">
+                <!-- Add to Cart actions / WhatsApp Inquiry -->
+                <div class="d-flex gap-3 align-items-center mb-5 flex-wrap">
+                    <?php if ($product['stock_quantity'] > 0): ?>
                         <div class="input-group" style="width: 130px;">
                             <button class="btn btn-outline-secondary" type="button" onclick="adjustQty(-1)">-</button>
                             <input id="product-qty-input" type="number" class="form-control text-center" value="1" min="1" max="<?= $product['stock_quantity'] ?>" style="font-weight: 600;">
@@ -92,8 +92,22 @@
                         <button type="button" class="btn btn-primary px-5 py-3 btn-add-to-cart-large nw-premium-atc-btn-large" data-id="<?= $product['id'] ?>" style="border-radius: var(--radius-btn);">
                             <i class="fas fa-shopping-cart me-2"></i> Add to Cart
                         </button>
-                    </div>
-                <?php endif; ?>
+                    <?php endif; ?>
+
+                    <?php
+                    $productUrl = base_url('products/' . $product['slug']);
+                    $productPrice = $product['sale_price'] ? currency($product['sale_price']) : currency($product['price']);
+                    $category = $product['category_name'] ?? 'General';
+                    $sku = $product['sku'] ?? 'N/A';
+
+                    $message = "السلام عليكم،\n\nأرغب في الاستفسار عن هذا المنتج:\n\n🪑 المنتج:\n" . $product['name'] . "\n\n💰 السعر:\n" . $productPrice . "\n\n📂 التصنيف:\n" . $category . "\n\n🔖 SKU:\n" . $sku . "\n\n🔗 رابط المنتج:\n" . $productUrl . "\n\nهل هذا المنتج متوفر حالياً؟\nوأود معرفة جميع التفاصيل الخاصة به.\n\nشكراً لكم.";
+
+                    $whatsappUrl = "https://wa.me/201044195968?text=" . urlencode($message);
+                    ?>
+                    <a href="<?= $whatsappUrl ?>" class="btn btn-outline-success px-4 py-3 d-inline-flex align-items-center justify-content-center gap-2" style="border-radius: var(--radius-btn); border-color: #25d366; color: #25d366; font-weight: 600; min-height: 54px;" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Inquiry">
+                        <i class="fab fa-whatsapp" style="font-size: 1.25rem;"></i> WhatsApp
+                    </a>
+                </div>
 
                 <!-- Specs snapshot -->
                 <div class="card border-light bg-light p-3" style="border-radius: var(--radius-sm);">
