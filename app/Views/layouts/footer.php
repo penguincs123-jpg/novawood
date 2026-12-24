@@ -10,9 +10,11 @@
             <!-- Brand -->
             <div class="col-lg-4 col-md-6">
                 <div class="nw-footer-logo">
-                    <img src="<?= asset('images/nova-wood-logo.png') ?>"
-                         alt="Nova Wood"
-                         onerror="this.outerHTML='<span class=\'d-block fw-bold text-white fs-4 mb-3\' style=\'letter-spacing:0.08em;\'>NOVA WOOD</span>';">
+                    <?php if (is_file(PUBLIC_PATH . '/images/nova-wood-logo.png')): ?>
+                        <img src="<?= asset('images/nova-wood-logo.png') ?>" alt="Nova Wood">
+                    <?php else: ?>
+                        <span class="d-block fw-bold text-white fs-4 mb-3" style="letter-spacing:0.08em;">NOVA WOOD</span>
+                    <?php endif; ?>
                 </div>
                 <p class="mb-4" style="line-height:1.8;">
                     Premium Egyptian furniture crafted with natural wood, modern manufacturing, and timeless design. Built to last for years.

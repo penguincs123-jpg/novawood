@@ -7,6 +7,14 @@ use App\Core\Response;
 
 class ProductApiController extends Controller
 {
+    /** Internal columns that must never appear in public responses. */
+    private const PRIVATE_FIELDS = ['cost_price' => 1, 'supplier_id' => 1, 'deleted_at' => 1];
+
+    private function publicFields(array $product): array
+    {
+        return array_diff_key($product, self::PRIVATE_FIELDS);
+    }
+
     public function index(Request $req, Response $res): void
     {
         $db = \App\Core\Database::getInstance();
@@ -15,14 +23,14 @@ class ProductApiController extends Controller
         $offset = ($page - 1) * $perPage;
         $products = $db->fetchAll("SELECT * FROM `products` WHERE is_active=1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT ? OFFSET ?", [$perPage, $offset]);
         $total = (int)$db->fetchColumn("SELECT COUNT(*) FROM `products` WHERE is_active=1 AND deleted_at IS NULL");
-        $this->json(['data' => $products, 'meta' => ['total' => $total, 'page' => $page, 'per_page' => $perPage]]);
+        $this->json(['data' => array_map([$this, 'publicFields'], $products), 'meta' => ['total' => $total, 'page' => $page, 'per_page' => $perPage]]);
     }
     public function show(Request $req, Response $res, array $params): void
     {
         $db = \App\Core\Database::getInstance();
         $product = $db->fetchOne("SELECT * FROM `products` WHERE id=? AND is_active=1 AND deleted_at IS NULL", [$params['id']]);
         if (!$product) { $res->status(404)->json(['error' => 'Not found']); return; }
-        $this->json(['data' => $product]);
+        $this->json(['data' => $this->publicFields($product)]);
     }
     public function search(Request $req, Response $res): void
     {

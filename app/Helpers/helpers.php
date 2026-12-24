@@ -268,7 +268,7 @@ if (!function_exists('product_image')) {
                 return asset($optimized);
             }
         }
-        return asset("images/products/placeholder-{$size}.jpg");
+        return asset('images/products/placeholder.svg');
     }
 }
 

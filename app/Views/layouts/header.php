@@ -55,10 +55,11 @@ $headerClass = $isHome ? 'nw-header nw-header--hero' : 'nw-header nw-header--sol
 
         <!-- Logo -->
         <a class="nw-logo" href="<?= base_url() ?>" aria-label="Nova Wood Home">
-            <img src="<?= asset('images/nova-wood-logo.png') ?>"
-                 alt="Nova Wood"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-            <span class="nw-logo-text" style="display:none;">NOVA WOOD</span>
+            <?php if (is_file(PUBLIC_PATH . '/images/nova-wood-logo.png')): ?>
+                <img src="<?= asset('images/nova-wood-logo.png') ?>" alt="Nova Wood">
+            <?php else: ?>
+                <span class="nw-logo-text">NOVA WOOD</span>
+            <?php endif; ?>
         </a>
 
         <nav class="nw-nav-desktop d-none d-xl-flex mx-auto" aria-label="Main navigation">

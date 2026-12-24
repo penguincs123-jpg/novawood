@@ -31,7 +31,7 @@
                             <!-- Product Image -->
                             <div class="position-relative overflow-hidden" style="height: 220px;">
                                 <a href="<?= base_url('products/' . $item['slug']) ?>">
-                                    <img src="/public/<?= e($item['thumbnail'] ?: 'images/products/placeholder-medium.jpg') ?>"
+                                    <img src="<?= e(product_image($item['thumbnail'])) ?>"
                                          class="w-100 h-100 object-fit-cover"
                                          onerror="this.src='https://placehold.co/400x300?text=Nova+Wood'"
                                          alt="<?= e($item['name']) ?>">

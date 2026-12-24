@@ -19,7 +19,7 @@ use App\Core\Router;
 // -------------------------------------------------------
 // 1. Load environment configuration
 // -------------------------------------------------------
-Config::load(BASE_PATH . '/.env');
+Config::load(Config::resolveEnvFile(BASE_PATH));
 
 // -------------------------------------------------------
 // 2. Configure PHP environment

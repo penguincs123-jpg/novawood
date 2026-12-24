@@ -69,6 +69,38 @@ class Config
     }
 
     /**
+     * Find the settings file, keeping a copy outside public_html on the live server.
+     *
+     * A deploy replaces everything in public_html, including .env. The copy one
+     * level up is outside the web root and survives, so the site keeps working.
+     * A .env in the project always wins and refreshes the copy.
+     */
+    public static function resolveEnvFile(string $basePath): string
+    {
+        $envFile = $basePath . '/.env';
+        if (basename($basePath) !== 'public_html') {
+            return $envFile;
+        }
+
+        $saved = dirname($basePath) . '/.env.novawood';
+        if (!is_file($envFile)) {
+            return @is_file($saved) ? $saved : $envFile;
+        }
+
+        $current = (string) file_get_contents($envFile);
+        if ($current !== '' && $current !== @file_get_contents($saved)) {
+            $temp = $saved . '.' . bin2hex(random_bytes(4));
+            if (@file_put_contents($temp, $current) === strlen($current)) {
+                @chmod($temp, 0600);
+                @rename($temp, $saved);
+            } else {
+                @unlink($temp);
+            }
+        }
+        return $envFile;
+    }
+
+    /**
      * Get a config value by key with an optional default.
      */
     public static function get(string $key, mixed $default = null): mixed

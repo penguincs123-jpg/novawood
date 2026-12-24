@@ -69,7 +69,7 @@
                         <?php foreach ($products as $prod): ?>
                             <tr>
                                 <td class="ps-4">
-                                    <img src="/public/<?= e($prod['thumbnail'] ?: 'images/products/placeholder-medium.jpg') ?>" class="rounded object-fit-cover" style="width: 50px; height: 50px;" onerror="this.src='https://placehold.co/100';">
+                                    <img src="<?= e(product_image($prod['thumbnail'])) ?>" class="rounded object-fit-cover" style="width: 50px; height: 50px;" onerror="this.src='https://placehold.co/100';">
                                 </td>
                                 <td>
                                     <div class="fw-bold text-dark mb-0"><?= e($prod['name']) ?></div>

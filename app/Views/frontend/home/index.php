@@ -98,7 +98,12 @@ $fallbackDescriptions = [
                 </div>
             <?php else: ?>
                 <?php foreach ($sliders as $i => $slide): ?>
-                    <div class="swiper-slide hero-slide d-flex align-items-center" style="background-image: url('<?= asset($slide['image']) ?>');">
+                    <?php
+                    // Stored paths may start with "public/"; use the default photo if the file is missing.
+                    $slidePath  = preg_replace('#^/?public/#', '', (string) $slide['image']);
+                    $slideImage = $slidePath !== '' && is_file(PUBLIC_PATH . '/' . ltrim($slidePath, '/')) ? asset($slidePath) : $heroImage;
+                    ?>
+                    <div class="swiper-slide hero-slide d-flex align-items-center" style="background-image: url('<?= e($slideImage) ?>');">
                         <div class="container">
                             <div class="nw-hero-content" data-aos="fade-up" data-aos-delay="<?= $i * 100 ?>">
                                 <?php if ($i === 0): ?>
