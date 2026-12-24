@@ -102,7 +102,7 @@
 
                     $message = "السلام عليكم،\n\nأرغب في الاستفسار عن هذا المنتج:\n\n🪑 المنتج:\n" . $product['name'] . "\n\n💰 السعر:\n" . $productPrice . "\n\n📂 التصنيف:\n" . $category . "\n\n🔖 SKU:\n" . $sku . "\n\n🔗 رابط المنتج:\n" . $productUrl . "\n\nهل هذا المنتج متوفر حالياً؟\nوأود معرفة جميع التفاصيل الخاصة به.\n\nشكراً لكم.";
 
-                    $whatsappUrl = "https://wa.me/201044195968?text=" . urlencode($message);
+                    $whatsappUrl = "https://wa.me/201044105968?text=" . urlencode($message);
                     ?>
                     <a href="<?= $whatsappUrl ?>" class="btn btn-outline-success px-4 py-3 d-inline-flex align-items-center justify-content-center gap-2" style="border-radius: var(--radius-btn); border-color: #25d366; color: #25d366; font-weight: 600; min-height: 54px;" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Inquiry">
                         <i class="fab fa-whatsapp" style="font-size: 1.25rem;"></i> WhatsApp

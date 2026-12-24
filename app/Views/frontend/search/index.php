@@ -11,9 +11,9 @@
                         <li class="breadcrumb-item active text-primary" aria-current="page">Search</li>
                     </ol>
                 </nav>
-                <h2 class="fw-bold text-primary" style="font-family: 'Outfit', sans-serif;">
+                <h1 class="h2 fw-bold text-primary" style="font-family: 'Outfit', sans-serif;">
                     Search Results for "<?= e($q) ?>"
-                </h2>
+                </h1>
                 <p class="text-muted small">
                     Found <?= (int)$total ?> product<?= $total !== 1 ? 's' : '' ?> matching your search.
                 </p>

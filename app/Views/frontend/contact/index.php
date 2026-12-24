@@ -29,7 +29,7 @@
                             </div>
                             <div>
                                 <h6 class="fw-bold mb-1">Call Us</h6>
-                                <p class="text-muted mb-0">+20 100 000 0000</p>
+                                <p class="text-muted mb-0"><a href="tel:<?= \App\Services\AgentService::phone() ?>" class="text-reset text-decoration-none" dir="ltr"><?= \App\Services\AgentService::phone() ?></a></p>
                             </div>
                         </div>
                         <div class="d-flex">
@@ -38,7 +38,7 @@
                             </div>
                             <div>
                                 <h6 class="fw-bold mb-1">Email Us</h6>
-                                <p class="text-muted mb-0">info@novawood.com</p>
+                                <p class="text-muted mb-0"><a href="mailto:<?= \App\Services\AgentService::EMAIL ?>" class="text-reset text-decoration-none"><?= \App\Services\AgentService::EMAIL ?></a></p>
                             </div>
                         </div>
                     </div>

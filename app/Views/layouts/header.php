@@ -1,3 +1,10 @@
+<?php
+use App\Services\AgentService;
+
+$uriPath = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
+$isHome = ($uriPath === '' || $uriPath === '/Nova-wood/public' || preg_match('#/public$#', $uriPath));
+AgentService::sendHtmlHeaders(!empty($has_markdown));
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -24,6 +31,12 @@
     <!-- Nova Wood Design System -->
     <link href="<?= asset('css/style.css') ?>?v=<?= filemtime(PUBLIC_PATH . '/css/style.css') ?>" rel="stylesheet">
 
+    <!-- Machine-readable data and tools for search engines and AI agents -->
+    <?= AgentService::jsonLd(get_defined_vars(), $isHome) ?>
+
+    <link rel="describedby" type="text/markdown" href="<?= e(AgentService::siteUrl()) ?>/llms.txt">
+    <script src="<?= asset('js/webmcp.js') ?>?v=<?= filemtime(PUBLIC_PATH . '/js/webmcp.js') ?>" data-base="<?= e(rtrim(base_url(), '/')) ?>" data-site="<?= e(AgentService::siteUrl()) ?>"></script>
+
     <?php if (isset($extra_css)): ?>
         <?= $extra_css ?>
     <?php endif; ?>
@@ -31,8 +44,6 @@
 <body class="has-fixed-header page-enter">
 
 <?php
-$uriPath = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
-$isHome = ($uriPath === '' || $uriPath === '/Nova-wood/public' || preg_match('#/public$#', $uriPath));
 $headerClass = $isHome ? 'nw-header nw-header--hero' : 'nw-header nw-header--solid scrolled';
 ?>
 

@@ -1,4 +1,4 @@
-﻿<?php require VIEW_PATH . '/layouts/header.php'; ?>
+<?php require VIEW_PATH . '/layouts/header.php'; ?>
 
 <!-- Breadcrumbs Header -->
 <div class="bg-white border-bottom py-3">
@@ -14,6 +14,7 @@
 </div>
 
 <div class="container py-5">
+    <h1 class="h2 fw-bold text-primary mb-4" style="font-family: 'Outfit', sans-serif;"><?= e($category['name']) ?></h1>
     <div class="row g-4">
         <!-- 1. Filters Sidebar (Left Column) -->
         <div class="col-lg-3 col-md-4">

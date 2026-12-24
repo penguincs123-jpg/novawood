@@ -99,7 +99,7 @@
                     <div class="form-check mb-3 p-3 border rounded d-flex align-items-center gap-3">
                         <input class="form-check-input ms-0" type="radio" name="payment_method" id="pay-vodafone" value="vodafone_cash">
                         <label class="form-check-label fw-bold text-dark mb-0" for="pay-vodafone">
-                            <i class="fas fa-mobile-alt text-danger me-2 fs-5"></i> Vodafone Cash (01044195968)
+                            <i class="fas fa-mobile-alt text-danger me-2 fs-5"></i> Vodafone Cash (01044105968)
                         </label>
                     </div>
 
@@ -121,7 +121,7 @@
                     <div id="manual-payment-upload" class="d-none mt-3 p-3 bg-light rounded border border-dashed">
                         <label for="payment_receipt" class="form-label fw-bold small text-primary mb-2">Upload Transfer Receipt / Screenshot *</label>
                         <input type="file" name="payment_receipt" id="payment_receipt" class="form-control" accept="image/*">
-                        <small class="text-muted d-block mt-1">Please transfer the grand total to Vodafone Cash number <strong>01044195968</strong> or our InstaPay address and upload the receipt screenshot.</small>
+                        <small class="text-muted d-block mt-1">Please transfer the grand total to Vodafone Cash number <strong>01044105968</strong> or our InstaPay address and upload the receipt screenshot.</small>
                     </div>
                 </div>
             </div>

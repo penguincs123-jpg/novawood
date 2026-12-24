@@ -6,7 +6,7 @@ ServerSignature Off
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /Nova-wood/public/
+    RewriteBase /
 
     # Redirect to HTTPS in production (uncomment when deploying)
     # RewriteCond %{HTTPS} off
@@ -35,12 +35,6 @@ ServerSignature Off
 
 # Protect sensitive files
 <FilesMatch "\.(env|log|sql|htpasswd|git|gitignore|json|lock|md)$">
-    Order allow,deny
-    Deny from all
-</FilesMatch>
-
-# Protect directories
-<FilesMatch "^(app|storage|database)">
     Order allow,deny
     Deny from all
 </FilesMatch>

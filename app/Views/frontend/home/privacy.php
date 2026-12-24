@@ -39,7 +39,7 @@
                     <p>You have the right to access, correct, or delete your personal data. To exercise these rights, please <a href="<?= base_url('contact') ?>" class="text-secondary fw-bold">contact us</a>.</p>
 
                     <h5 class="fw-bold mt-4">7. Contact</h5>
-                    <p>If you have any questions about this Privacy Policy, please contact us at <strong>info@novawood.com</strong> or through our <a href="<?= base_url('contact') ?>" class="text-secondary fw-bold">contact page</a>.</p>
+                    <p>If you have any questions about this Privacy Policy, please contact us at <strong><?= \App\Services\AgentService::EMAIL ?></strong> or through our <a href="<?= base_url('contact') ?>" class="text-secondary fw-bold">contact page</a>.</p>
                 </div>
             </div>
         </div>

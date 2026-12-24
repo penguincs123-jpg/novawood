@@ -126,7 +126,7 @@
                 Premium Woodwork & Furniture Solutions
               </p>
               <p style="margin:0;color:#999999;font-size:12px;">
-                Support Phone: 01044195968 &bull; Support Email: novawood70@gmail.com
+                Support Phone: 01044105968 &bull; Support Email: novawood70@gmail.com
               </p>
               <p style="margin:12px 0 0;color:#aaaaaa;font-size:11px;">
                 &copy; <?= date('Y') ?> Nova Wood. All rights reserved.

@@ -38,7 +38,7 @@
                     <p>We offer exchanges for defective or damaged items. If you wish to exchange your item for a different product, please contact our support team.</p>
 
                     <h5 class="fw-bold mt-4">5. Contact Us</h5>
-                    <p>For any return or refund inquiries, please reach us through our <a href="<?= base_url('contact') ?>" class="text-secondary fw-bold">contact page</a> or WhatsApp at <strong>+201000000000</strong>.</p>
+                    <p>For any return or refund inquiries, please reach us through our <a href="<?= base_url('contact') ?>" class="text-secondary fw-bold">contact page</a> or WhatsApp at <strong dir="ltr"><?= \App\Services\AgentService::phone() ?></strong>.</p>
                 </div>
             </div>
         </div>

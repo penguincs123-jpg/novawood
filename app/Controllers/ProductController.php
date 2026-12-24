@@ -11,6 +11,7 @@ use App\Core\Controller;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\ProductModel;
+use App\Services\AgentService;
 
 class ProductController extends Controller
 {
@@ -66,7 +67,12 @@ class ProductController extends Controller
 
         $pagination = $this->paginate($total, $perPage, $page);
 
+        if (AgentService::wantsMarkdown()) {
+            AgentService::sendMarkdown(AgentService::listMarkdown('Nova Wood products', $products, $pagination));
+        }
+
         $this->view('frontend.products.index', [
+            'has_markdown' => true,
             'title' => 'Shop Luxury Furniture — Nova Wood',
             'products' => $products,
             'total' => $total,
@@ -88,6 +94,10 @@ class ProductController extends Controller
 
         // Increment Views for popularity stats
         $this->productModel->incrementViews((int) $product['id']);
+
+        if (AgentService::wantsMarkdown()) {
+            AgentService::sendMarkdown(AgentService::productMarkdown($product));
+        }
 
         // 2. Fetch supplementary images gallery
         $images = $this->productModel->getImages((int) $product['id']);
@@ -119,6 +129,7 @@ class ProductController extends Controller
         );
 
         $this->view('frontend.products.show', [
+            'has_markdown'     => true,
             'title'            => e($product['name']) . ' — Nova Wood',
             'product'          => $product,
             'images'           => $images,

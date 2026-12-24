@@ -11,6 +11,7 @@ use App\Core\Controller;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\ProductModel;
+use App\Services\AgentService;
 
 class CategoryController extends Controller
 {
@@ -78,7 +79,12 @@ class CategoryController extends Controller
         // Calculate current active pagination info
         $pagination = $this->paginate($productsResult['total'], 16, $page);
 
+        if (AgentService::wantsMarkdown()) {
+            AgentService::sendMarkdown(AgentService::listMarkdown($category['name'], $productsResult['data'], $pagination));
+        }
+
         $this->view('frontend.products.category', [
+            'has_markdown' => true,
             'title'      => e($category['name']) . ' Collection — Nova Wood',
             'category'   => $category,
             'products'   => $productsResult['data'],

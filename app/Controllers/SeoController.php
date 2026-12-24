@@ -12,8 +12,8 @@ class SeoController extends Controller
         header('Content-Type: application/xml; charset=utf-8');
         $db = \App\Core\Database::getInstance();
         $products = $db->fetchAll("SELECT slug, updated_at FROM `products` WHERE is_active=1 AND deleted_at IS NULL");
-        $categories = $db->fetchAll("SELECT slug, updated_at FROM `categories` WHERE is_active=1 AND deleted_at IS NULL");
-        $base = rtrim((string) \App\Core\Config::get('APP_URL', 'http://localhost'), '/');
+        $categories = $db->fetchAll("SELECT slug, updated_at FROM `categories` WHERE is_active=1");
+        $base = \App\Services\AgentService::siteUrl();
 
         echo '<?xml version="1.0" encoding="UTF-8"?>';
         echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
@@ -32,11 +32,27 @@ class SeoController extends Controller
         exit;
     }
 
+    public function llms(Request $request, Response $response): void
+    {
+        try {
+            $categories = \App\Core\Database::getInstance()->fetchAll(
+                "SELECT name, slug FROM `categories` WHERE is_active = 1 AND parent_id IS NULL ORDER BY sort_order"
+            );
+        } catch (\RuntimeException $e) {
+            // Contact details and links are still useful while the database is down
+            error_log('[SeoController] llms.txt without categories: ' . $e->getMessage());
+            $categories = [];
+        }
+        \App\Services\AgentService::sendMarkdown(\App\Services\AgentService::llmsTxt($categories));
+    }
+
     public function robots(Request $request, Response $response): void
     {
         header('Content-Type: text/plain');
-        $base = rtrim((string) \App\Core\Config::get('APP_URL', 'http://localhost'), '/');
+        $base = \App\Services\AgentService::siteUrl();
         echo "User-agent: *\n";
+        // Search and answering customers' questions are welcome; model training is not
+        echo "Content-Signal: search=yes, ai-input=yes, ai-train=no\n";
         echo "Disallow: /admin/\n";
         echo "Disallow: /account/\n";
         echo "Disallow: /cart\n";

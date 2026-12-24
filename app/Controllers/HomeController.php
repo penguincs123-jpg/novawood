@@ -11,6 +11,7 @@ use App\Core\Controller;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\ProductModel;
+use App\Services\AgentService;
 
 class HomeController extends Controller
 {
@@ -122,7 +123,8 @@ class HomeController extends Controller
             return $db->fetchAll("SELECT * FROM `brands` WHERE `is_active` = 1 ORDER BY `sort_order` ASC LIMIT 6");
         });
 
-        $this->view('frontend.home.index', [
+        $data = [
+            'has_markdown'     => true,
             'title'            => 'Nova Wood - Premium Office Furniture & Handcrafted Wood',
             'sliders'          => $sliders,
             'banners'          => $banners,
@@ -133,7 +135,13 @@ class HomeController extends Controller
             'bestSellers'      => $bestSellers,
             'reviews'          => $reviews,
             'brands'           => $brands,
-        ]);
+        ];
+
+        if (AgentService::wantsMarkdown()) {
+            AgentService::sendMarkdown(AgentService::homeMarkdown($data));
+        }
+
+        $this->view('frontend.home.index', $data);
     }
 
     public function about(Request $request, Response $response): void

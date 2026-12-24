@@ -58,11 +58,11 @@
                 </ul>
                 <div class="d-flex align-items-center gap-2 text-white-50 small">
                     <i class="far fa-envelope"></i>
-                    <span>noreply@novawood.com</span>
+                    <a href="mailto:<?= \App\Services\AgentService::EMAIL ?>" class="text-reset text-decoration-none"><?= \App\Services\AgentService::EMAIL ?></a>
                 </div>
                 <div class="d-flex align-items-center gap-2 text-white-50 small mt-2">
                     <i class="fab fa-whatsapp"></i>
-                    <span><?= e(config('WHATSAPP_NUMBER', '+201000000000')) ?></span>
+                    <a href="tel:<?= \App\Services\AgentService::phone() ?>" class="text-reset text-decoration-none" dir="ltr"><?= \App\Services\AgentService::phone() ?></a>
                 </div>
             </div>
         </div>
@@ -84,7 +84,7 @@
 
 <!-- WhatsApp Floating Button -->
 <?php
-$waNumber = '201044195968';
+$waNumber = \App\Services\AgentService::phoneDigits();
 $waText = 'مرحبا Nova Wood، حابب أستفسر عن المنتجات';
 
 if (isset($product) && is_array($product) && isset($product['slug'])) {

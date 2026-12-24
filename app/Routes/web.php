@@ -124,3 +124,4 @@ $router->get('/orders/{number}/track',     [OrderController::class, 'track'],   
 // Sitemap & Robots
 $router->get('/sitemap.xml',               [\App\Controllers\SeoController::class, 'sitemap'],  'sitemap');
 $router->get('/robots.txt',                [\App\Controllers\SeoController::class, 'robots'],   'robots');
+$router->get('/llms.txt',                  [\App\Controllers\SeoController::class, 'llms'],     'llms');
