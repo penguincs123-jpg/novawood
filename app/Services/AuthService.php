@@ -51,11 +51,21 @@ class AuthService
 
         // Enforce Email Verification for Customer accounts
         if ((int)$user['role_id'] === 3 && !(bool)$user['is_verified']) {
-            return [
-                'success'    => false,
-                'unverified' => true,
-                'message'    => 'Your email address is not verified yet. Please check your inbox or verify your email to log in.'
-            ];
+            // Bypass email verification in local development or if SMTP settings are not configured
+            if (\App\Core\Config::get('APP_ENV') === 'local' || \App\Core\Config::get('MAIL_USERNAME') === 'your_email@gmail.com' || empty(\App\Core\Config::get('MAIL_USERNAME'))) {
+                $this->userModel->update((int) $user['id'], [
+                    'is_verified' => 1,
+                    'email_verified_at' => date('Y-m-d H:i:s'),
+                    'verification_token' => null
+                ]);
+                $user['is_verified'] = 1;
+            } else {
+                return [
+                    'success'    => false,
+                    'unverified' => true,
+                    'message'    => 'Your email address is not verified yet. Please check your inbox or verify your email to log in.'
+                ];
+            }
         }
 
         // Remove sensitive data before storing in session
@@ -72,40 +82,44 @@ class AuthService
         }
 
         return ['success' => true, 'message' => 'Welcome back!', 'user' => $user];
-    }
+     }
 
-    /**
-     * Register a new customer account.
-     *
-     * @return array{success: bool, message: string, user_id?: int}
-     */
-    public function register(array $data): array
-    {
-        // Check email uniqueness
-        if ($this->userModel->findByEmail($data['email'])) {
-            return ['success' => false, 'message' => 'This email address is already registered.'];
-        }
+     /**
+      * Register a new customer account.
+      *
+      * @return array{success: bool, message: string, user_id?: int}
+      */
+     public function register(array $data): array
+     {
+         // Check email uniqueness
+         if ($this->userModel->findByEmail($data['email'])) {
+             return ['success' => false, 'message' => 'This email address is already registered.'];
+         }
 
-        $verificationToken = bin2hex(random_bytes(32));
+         $verificationToken = bin2hex(random_bytes(32));
+         $isVerified = (\App\Core\Config::get('APP_ENV') === 'local' || \App\Core\Config::get('MAIL_USERNAME') === 'your_email@gmail.com' || empty(\App\Core\Config::get('MAIL_USERNAME'))) ? 1 : 0;
 
-        $userId = $this->userModel->create([
-            'role_id'            => 3, // Customer
-            'first_name'         => $data['first_name'],
-            'last_name'          => $data['last_name'],
-            'email'              => $data['email'],
-            'phone'              => $data['phone'] ?? null,
-            'password'           => password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
-            'verification_token' => $verificationToken,
-            'is_active'          => 1,
-            'is_verified'        => 0,
-        ]);
+         $userId = $this->userModel->create([
+             'role_id'            => 3, // Customer
+             'first_name'         => $data['first_name'],
+             'last_name'          => $data['last_name'],
+             'email'              => $data['email'],
+             'phone'              => $data['phone'] ?? null,
+             'password'           => password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
+             'verification_token' => $isVerified ? null : $verificationToken,
+             'is_active'          => 1,
+             'is_verified'        => $isVerified,
+             'email_verified_at'  => $isVerified ? date('Y-m-d H:i:s') : null,
+         ]);
 
-        // Send verification email
-        $fullName = trim($data['first_name'] . ' ' . $data['last_name']);
-        (new MailService())->sendVerificationEmail($data['email'], $fullName, $verificationToken);
+         // Send verification email
+         if (!$isVerified) {
+             $fullName = trim($data['first_name'] . ' ' . $data['last_name']);
+             (new MailService())->sendVerificationEmail($data['email'], $fullName, $verificationToken);
+         }
 
-        return ['success' => true, 'message' => 'Account created successfully!', 'user_id' => (int) $userId];
-    }
+         return ['success' => true, 'message' => 'Account created successfully!', 'user_id' => (int) $userId];
+     }
 
     /**
      * Log out the current user.

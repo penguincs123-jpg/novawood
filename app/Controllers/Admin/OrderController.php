@@ -32,7 +32,20 @@ class OrderController extends Controller
     {
         $order = $this->orderModel->findWithItems((int)$params['id']);
         if (!$order) abort(404);
-        $this->view('admin.orders.show', ['title' => "Order #{$order['order_number']}", 'order' => $order]);
+
+        // Load associated payment record to fetch receipt image (if any)
+        $db = \App\Core\Database::getInstance();
+        $payment = $db->fetchOne("SELECT `payload` FROM `payments` WHERE `order_id` = ? LIMIT 1", [$order['id']]);
+        $order['payment_receipt'] = null;
+        if ($payment && !empty($payment['payload'])) {
+            $payload = json_decode($payment['payload'], true);
+            $order['payment_receipt'] = $payload['receipt_image'] ?? null;
+        }
+
+        $this->view('admin.orders.show', [
+            'title' => "Order #{$order['order_number']}",
+            'order' => $order,
+        ]);
     }
     public function updateStatus(Request $req, Response $res, array $params): void
     {

@@ -36,6 +36,10 @@ class CartModel extends Model
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
             $cart = $this->db->fetchOne("SELECT * FROM `carts` WHERE `id` = ?", [$id]);
+
+            if (!$cart) {
+                throw new \RuntimeException("Failed to create or retrieve cart after insert (id={$id}).");
+            }
         }
 
         return $cart;

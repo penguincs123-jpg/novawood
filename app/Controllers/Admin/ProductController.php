@@ -98,7 +98,7 @@ class ProductController extends Controller
                 'brand_id'          => $request->post('brand_id') ? (int) $request->post('brand_id') : null,
                 'supplier_id'       => $request->post('supplier_id') ? (int) $request->post('supplier_id') : null,
                 'name'              => $request->post('name'),
-                'slug'              => slug($request->post('name')),
+                'slug'              => $this->generateUniqueSlug($request->post('name')),
                 'sku'               => $request->post('sku'),
                 'barcode'           => $request->post('barcode') ?: null,
                 'short_description' => $request->post('short_description') ?: null,
@@ -205,7 +205,7 @@ class ProductController extends Controller
                 'brand_id'          => $request->post('brand_id') ? (int) $request->post('brand_id') : null,
                 'supplier_id'       => $request->post('supplier_id') ? (int) $request->post('supplier_id') : null,
                 'name'              => $request->post('name'),
-                'slug'              => slug($request->post('name')),
+                'slug'              => $this->generateUniqueSlug($request->post('name'), $id),
                 'sku'               => $request->post('sku'),
                 'barcode'           => $request->post('barcode') ?: null,
                 'short_description' => $request->post('short_description') ?: null,
@@ -323,5 +323,45 @@ class ProductController extends Controller
         }
 
         return null;
+  
     }
+    
+    
+    private function generateUniqueSlug(string $name, ?int $excludeId = null): string
+    
+    {
+        $slug = slug($name);
+        $db = \App\Core\Database::getInstance();
+        
+        $query = "SELECT id FROM `products` WHERE `slug` = ?";
+        $params = [$slug];
+        if ($excludeId !== null) {
+            $query .= " AND `id` != ?";
+            $params[] = $excludeId;
+    }
+    
+        $exists = $db->fetchAll($query, $params);
+    if (empty($exists)) {
+        return $slug;
+    }
+    
+    $i = 1;
+    while (true) {
+            $newSlug = $slug . '-' . $i;
+            $query = "SELECT id FROM `products` WHERE `slug` = ?";
+            $params = [$newSlug];
+            if ($excludeId !== null) {
+                $query .= " AND `id` != ?";
+                $params[] = $excludeId;
+        }
+        $exists = $db->fetchAll($query, $params);
+        if (empty($exists)) {
+            return $newSlug;
+        }
+        $i++;
+    }
+}
+
+    
+    
 }

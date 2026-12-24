@@ -116,12 +116,6 @@ $router->group(['prefix' => 'admin', 'middleware' => AdminMiddleware::class], fu
     $router->post('/sliders/{id}',        [\App\Controllers\Admin\SliderController::class, 'update'], 'admin.sliders.update');
     $router->post('/sliders/{id}/delete', [\App\Controllers\Admin\SliderController::class, 'delete'], 'admin.sliders.delete');
 
-    // -------------------------------------------------------
-    // Banners
-    // -------------------------------------------------------
-    $router->get('/banners',              [\App\Controllers\Admin\BannerController::class, 'index'],  'admin.banners');
-    $router->post('/banners',             [\App\Controllers\Admin\BannerController::class, 'store'],  'admin.banners.store');
-    $router->post('/banners/{id}/delete', [\App\Controllers\Admin\BannerController::class, 'delete'], 'admin.banners.delete');
 
     // -------------------------------------------------------
     // Contact Messages

@@ -1,41 +1,37 @@
 <?php require VIEW_PATH . '/layouts/header.php'; ?>
 
-<section class="py-5 bg-light">
-    <div class="container py-5">
-        <div class="row mb-5">
-            <div class="col-12" data-aos="fade-up">
-                <h1 class="display-4 fw-bold text-primary mb-3" style="font-family: 'Outfit', sans-serif;">Shop Luxury Furniture</h1>
-                <p class="lead text-muted" style="max-width: 600px;">Explore our premium collection of luxury furniture pieces.</p>
-            </div>
+<?php $ar = locale() === 'ar'; ?>
+<section class="nb-page-head">
+    <div class="container">
+        <h1><?= $ar ? 'كل المنتجات' : 'All products' ?></h1>
+        <p><?= $ar ? 'كل قطعة بمقاسها وسعرها. ولو محتاج مقاس مختلف، نعملهولك.' : 'Every piece with its size and price. Need a different size? We can make it.' ?></p>
+    </div>
+</section>
+<section class="pb-5">
+    <div class="container">
+        <div class="nb-toolbar">
+            <nav class="nb-filter" aria-label="<?= $ar ? 'الأقسام' : 'Categories' ?>">
+                <a href="<?= base_url('products') ?>" aria-current="page"><?= $ar ? 'الكل' : 'All' ?></a>
+                <a href="<?= base_url('category/office-furniture') ?>"><?= t('categories.office_furniture') ?></a>
+                <a href="<?= base_url('#custom') ?>"><?= $ar ? 'على مقاسك' : 'Made to size' ?></a>
+            </nav>
+            <form class="nb-search" action="<?= base_url('products') ?>" method="GET" role="search">
+                <input type="search" name="q" class="form-control" placeholder="<?= t('nav.search_placeholder') ?>" aria-label="<?= t('nav.search_placeholder') ?>" value="<?= e($search ?? '') ?>">
+                <button type="submit" class="btn btn-primary" aria-label="<?= $ar ? 'بحث' : 'Search' ?>"><i class="fas fa-search"></i></button>
+            </form>
         </div>
-
-        <div class="row">
-            <!-- Sidebar -->
-            <div class="col-lg-3 mb-4" data-aos="fade-right">
-                <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white p-4">
-                    <h5 class="fw-bold mb-3">Search</h5>
-                    <form action="<?= base_url('products') ?>" method="GET">
-                        <div class="input-group">
-                            <input type="text" name="q" class="form-control" placeholder="Search products..." value="<?= e($search ?? '') ?>">
-                            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i></button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
+        <div>
             <!-- Products Grid -->
-            <div class="col-lg-9">
-                <div class="row g-4 mb-5">
+            <div>
+                <div class="nb-products mb-5">
                     <?php if (empty($products)): ?>
                         <div class="col-12 text-center py-5">
                             <i class="fas fa-box-open fs-1 text-muted mb-3"></i>
-                            <h4 class="text-muted">No products found.</h4>
+                            <h4 class="text-muted"><?= locale() === 'ar' ? 'لم يتم العثور على منتجات.' : 'No products found.' ?></h4>
                         </div>
                     <?php else: ?>
                         <?php foreach ($products as $product): ?>
-                            <div class="col-md-6 col-lg-4" data-aos="fade-up">
-                                <?php require VIEW_PATH . '/frontend/products/_card.php'; ?>
-                            </div>
+                            <?php require VIEW_PATH . '/frontend/products/_card.php'; ?>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
@@ -45,7 +41,7 @@
                     <nav aria-label="Page navigation">
                         <ul class="pagination justify-content-center">
                             <?php if ($pagination['has_prev']): ?>
-                                <li class="page-item"><a class="page-link text-primary" href="?page=<?= $pagination['current'] - 1 ?><?= $search ? '&q='.urlencode($search) : '' ?>">Previous</a></li>
+                                <li class="page-item"><a class="page-link text-primary" href="?page=<?= $pagination['current'] - 1 ?><?= $search ? '&q='.urlencode($search) : '' ?>"><?= locale() === 'ar' ? 'السابق' : 'Previous' ?></a></li>
                             <?php endif; ?>
                             
                             <?php for ($i = 1; $i <= $pagination['last_page']; $i++): ?>
@@ -55,7 +51,7 @@
                             <?php endfor; ?>
                             
                             <?php if ($pagination['has_next']): ?>
-                                <li class="page-item"><a class="page-link text-primary" href="?page=<?= $pagination['current'] + 1 ?><?= $search ? '&q='.urlencode($search) : '' ?>">Next</a></li>
+                                <li class="page-item"><a class="page-link text-primary" href="?page=<?= $pagination['current'] + 1 ?><?= $search ? '&q='.urlencode($search) : '' ?>"><?= locale() === 'ar' ? 'التالي' : 'Next' ?></a></li>
                             <?php endif; ?>
                         </ul>
                     </nav>

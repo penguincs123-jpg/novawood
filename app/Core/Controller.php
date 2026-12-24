@@ -39,6 +39,12 @@ abstract class Controller
         $data['csrfToken']  = $this->session->csrfToken();
         $data['currentUrl'] = $this->request->uri();
 
+        // Inject i18n context
+        $data['locale']     = \App\Libraries\Lang::getLocale();
+        $data['dir']        = \App\Libraries\Lang::getDir();
+        $data['lang']       = \App\Libraries\Lang::getLang();
+        $data['is_rtl']     = \App\Libraries\Lang::isRtl();
+
         $this->response->view($view, $data);
     }
 

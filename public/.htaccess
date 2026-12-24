@@ -8,10 +8,6 @@ ServerSignature Off
     RewriteEngine On
     RewriteBase /
 
-    # Redirect to HTTPS in production (uncomment when deploying)
-    # RewriteCond %{HTTPS} off
-    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
     # Allow direct access to existing files and directories
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
@@ -33,11 +29,13 @@ ServerSignature Off
     </FilesMatch>
 </IfModule>
 
-# Protect sensitive files
-<FilesMatch "\.(env|log|sql|htpasswd|git|gitignore|json|lock|md)$">
+# Protect sensitive files (not .json — needed for lang files read by PHP)
+<FilesMatch "\.(env|log|sql|htpasswd|git|gitignore|lock)$">
     Order allow,deny
     Deny from all
 </FilesMatch>
+
+
 
 # Enable Gzip compression
 <IfModule mod_deflate.c>

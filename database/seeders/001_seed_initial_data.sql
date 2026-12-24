@@ -1,8 +1,6 @@
 -- ============================================================
--- Nova Wood Database Seeders - Initial Data
+-- Nova Wood Database Seeders - Initial Data (Modified for Hostinger)
 -- ============================================================
-
-USE `nova_wood`;
 
 -- ============================================================
 -- Roles
@@ -83,9 +81,9 @@ INSERT INTO `categories` (`id`, `parent_id`, `name`, `slug`, `icon`, `is_active`
 (20, 4, 'Kitchen Cabinets',    'kitchen-cabinets',     'fa-box',          1, 0, 1),
 (21, 4, 'Kitchen Islands',     'kitchen-islands',      'fa-border-all',   1, 0, 2),
 -- Materials Sub-Categories
-(22, 6, 'MDF Boards',          'mdf-boards',           'fa-layer-group',  1, 0, 1),
-(23, 6, 'Plywood',             'plywood',              'fa-layer-group',  1, 0, 2),
-(24, 6, 'Solid Wood',          'solid-wood',           'fa-tree',         1, 0, 3);
+(22, 6, 'MDF Boards',          'mdf-boards',            'fa-layer-group',  1, 0, 1),
+(23, 6, 'Plywood',             'plywood',               'fa-layer-group',  1, 0, 2),
+(24, 6, 'Solid Wood',          'solid-wood',            'fa-tree',         1, 0, 3);
 
 -- ============================================================
 -- Brands
@@ -102,25 +100,25 @@ INSERT INTO `brands` (`name`, `slug`, `is_active`, `sort_order`) VALUES
 -- Suppliers
 -- ============================================================
 INSERT INTO `suppliers` (`name`, `company`, `email`, `phone`, `country`, `is_active`) VALUES
-('Hassan Timber Co.',  'Hassan Timber',       'supply@hassantimber.com',  '+201000000010', 'Egypt', 1),
-('Delta Wood Supply',  'Delta Wood',          'info@deltawood.com',       '+201000000011', 'Egypt', 1),
-('Euro Timber Import', 'Euro Timber GmbH',    'orders@eurotimber.de',     '+4930000000',   'Germany', 1);
+('Hassan Timber Co.',  'Hassan Timber',       'supply@hassantimber.com',   '+201000000010', 'Egypt', 1),
+('Delta Wood Supply',  'Delta Wood',          'info@deltawood.com',        '+201000000011', 'Egypt', 1),
+('Euro Timber Import', 'Euro Timber GmbH',    'orders@eurotimber.de',      '+4930000000',   'Germany', 1);
 
 -- ============================================================
 -- Settings
 -- ============================================================
 INSERT INTO `settings` (`group`, `key`, `value`, `type`, `label`) VALUES
 -- General
-('general', 'site_name',         'Nova Wood',                         'text',  'Site Name'),
-('general', 'site_tagline',      'Crafting Excellence in Every Grain','text',  'Tagline'),
-('general', 'site_email',        'info@novawood.com',                 'email', 'Contact Email'),
-('general', 'site_phone',        '+20 100 000 0000',                  'text',  'Phone'),
-('general', 'site_address',      'Cairo, Egypt',                      'text',  'Address'),
-('general', 'site_whatsapp',     '+201000000000',                     'text',  'WhatsApp'),
-('general', 'site_logo',         '/public/images/logo/logo.png',      'text',  'Logo'),
-('general', 'site_favicon',      '/public/images/logo/favicon.ico',   'text',  'Favicon'),
-('general', 'google_maps_url',   '',                                  'text',  'Google Maps URL'),
-('general', 'maintenance_mode',  '0',                                 'boolean','Maintenance Mode'),
+('general', 'site_name',         'Nova Wood',                                         'text',  'Site Name'),
+('general', 'site_tagline',      'Crafting Excellence in Every Grain',                'text',  'Tagline'),
+('general', 'site_email',        'info@novawood.com',                                 'email', 'Contact Email'),
+('general', 'site_phone',        '+20 100 000 0000',                                  'text',  'Phone'),
+('general', 'site_address',      'Cairo, Egypt',                                      'text',  'Address'),
+('general', 'site_whatsapp',     '+201000000000',                                     'text',  'WhatsApp'),
+('general', 'site_logo',         '/public/images/logo/logo.png',                      'text',  'Logo'),
+('general', 'site_favicon',      '/public/images/logo/favicon.ico',                   'text',  'Favicon'),
+('general', 'google_maps_url',   '',                                                  'text',  'Google Maps URL'),
+('general', 'maintenance_mode',  '0',                                                 'boolean','Maintenance Mode'),
 -- SEO
 ('seo', 'meta_title',       'Nova Wood - Premium Wooden Furniture',  'text', 'Default Meta Title'),
 ('seo', 'meta_description', 'Nova Wood offers premium handcrafted wooden furniture, MDF, plywood and custom wood designs in Egypt.', 'textarea', 'Default Meta Description'),
@@ -144,8 +142,8 @@ INSERT INTO `settings` (`group`, `key`, `value`, `type`, `label`) VALUES
 -- Sample Sliders
 -- ============================================================
 INSERT INTO `sliders` (`title`, `subtitle`, `description`, `image`, `button_text`, `button_url`, `is_active`, `sort_order`) VALUES
-('Crafting Excellence\nin Every Grain',     'Premium Wooden Furniture',       'Discover our handcrafted collections made from the finest wood materials', '/public/images/sliders/slider1.jpg', 'Shop Now',     '/products',                1, 1),
-('Custom Kitchen\nDesigns',                  'Made to Measure',                'Transform your kitchen with our bespoke cabinetry and precision-crafted solutions','/public/images/sliders/slider2.jpg','Explore Kitchens','/category/kitchen',      1, 2),
+('Crafting Excellence\nin Every Grain',     'Premium Wooden Furniture',       'Discover our handcrafted collections made from the finest wood materials', '/public/images/sliders/slider1.jpg', 'Shop Now',     '/products',                 1, 1),
+('Custom Kitchen\nDesigns',                  'Made to Measure',                'Transform your kitchen with our bespoke cabinetry and precision-crafted solutions','/public/images/sliders/slider2.jpg','Explore Kitchens','/category/kitchen',       1, 2),
 ('Office Furniture\nFor Modern Workspaces',  'Where Comfort Meets Productivity','Elevate your workspace with ergonomic and elegant office furniture',            '/public/images/sliders/slider3.jpg','View Collection','/category/office-furniture',1, 3);
 
 -- ============================================================
@@ -159,11 +157,8 @@ INSERT INTO `banners` (`title`, `image`, `url`, `position`, `is_active`, `sort_o
 -- ============================================================
 -- Sample Coupons
 -- ============================================================
-
-
 INSERT INTO `coupons` (`code`, `type`, `value`, `min_order_value`, `usage_limit`, `is_active`) VALUES
 ('WELCOME10',  'percentage',    10,  100,  NULL,  1),
 ('NOVA20',     'percentage',    20,  500,  500,   1),
 ('FLAT100',    'fixed',         100, 300,  200,   1),
-('FREESHIP',   'free_shipping', 0,   200,  NULL,  1);
-
+('FREESHIP',   'free_shipping', 0,  200,  NULL,  1);

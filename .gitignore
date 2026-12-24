@@ -13,3 +13,9 @@ yarn-error.log*
 .idea/
 .vscode/
 *.zip
+
+# Runtime files
+storage/logs/*.log
+storage/logs/emails/
+storage/framework/cache/*.cache
+storage/framework/rate_limits/*.json

@@ -21,16 +21,16 @@ $productUrl = base_url('products/' . e($product['slug']));
 
         <!-- Badges -->
         <div class="nw-product-badges">
-            <?php if (!empty($product['sale_price'])): ?>
+            <?php if (!empty($product['sale_price']) && (float) $product['sale_price'] < (float) $product['price']): ?>
                 <?php
                 $discount = $product['price'] > 0
                     ? round((1 - ($product['sale_price'] / $product['price'])) * 100)
                     : 0;
                 ?>
-                <span class="nw-badge-sale">-<?= (int) $discount ?>%</span>
+                <span class="nw-badge-sale"><bdi dir="ltr">-<?= (int) $discount ?>%</bdi></span>
             <?php endif; ?>
             <?php if (!empty($product['is_new_arrival'])): ?>
-                <span class="nw-badge-new">New</span>
+                <span class="nw-badge-new"><?= t('product.new') ?></span>
             <?php endif; ?>
         </div>
 
@@ -38,10 +38,10 @@ $productUrl = base_url('products/' . e($product['slug']));
         <button type="button"
                 class="nw-wishlist-overlay-btn btn-wishlist-toggle <?= isset($wishlisted) && $wishlisted ? 'active' : '' ?>"
                 data-id="<?= (int) $product['id'] ?>"
-                title="Add to Wishlist"
-                aria-label="Add to wishlist"
+                title="<?= t('product.add_to_wishlist') ?>"
+                aria-label="<?= t('product.add_to_wishlist') ?>"
                 onclick="event.stopPropagation(); event.preventDefault(); window.handleWishlistToggle(<?= (int)$product['id'] ?>, this);">
-            <i class="<?= isset($wishlisted) && $wishlisted ? 'fas' : 'far' ?> fa-heart"></i>
+            <svg class="nw-svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="<?= isset($wishlisted) && $wishlisted ? 'currentColor' : 'none' ?>" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78a5.5 5.5 0 0 0 0-7.78z"></path></svg>
         </button>
     </div>
 
@@ -49,22 +49,25 @@ $productUrl = base_url('products/' . e($product['slug']));
     <div class="nw-product-body">
         <span class="nw-product-name"><?= e($product['name']) ?></span>
 
-        <div class="text-warning small mb-2">
-            <?= star_rating((float) ($product['avg_rating'] ?? 0)) ?>
-            <span class="text-muted">(<?= (int) ($product['review_count'] ?? 0) ?>)</span>
-        </div>
+        <?php if ((float) ($product['avg_rating'] ?? 0) > 0): ?>
+            <div class="text-warning small mb-1"><?= star_rating((float) $product['avg_rating']) ?></div>
+        <?php endif; ?>
 
         <?php if (!empty($product['wood_type'])): ?>
             <p class="nw-product-wood-type">
-                <i class="fas fa-tree me-1"></i><?= e($product['wood_type']) ?>
+                <?= e($product['wood_type']) ?>
             </p>
+        <?php endif; ?>
+
+        <?php if ($size = product_dimensions($product['dimensions'] ?? null)): ?>
+            <span class="nb-dim" title="<?= locale() === 'ar' ? 'العرض × العمق × الارتفاع' : 'Width × depth × height' ?>"><bdi dir="ltr"><?= implode(' × ', $size) ?></bdi> <?= locale() === 'ar' ? 'سم' : 'cm' ?></span>
         <?php endif; ?>
 
         <div class="nw-product-footer">
             <div class="nw-price-container">
                 <?php if (!empty($product['sale_price'])): ?>
                     <span class="nw-price-current nw-price-sale"><?= currency((float) $product['sale_price']) ?></span>
-                    <span class="nw-price-old"><?= currency((float) $product['price']) ?></span>
+                    <?php if ((float) $product['price'] > (float) $product['sale_price']): ?><span class="nw-price-old"><?= currency((float) $product['price']) ?></span><?php endif; ?>
                 <?php else: ?>
                     <span class="nw-price-current"><?= currency((float) $product['price']) ?></span>
                 <?php endif; ?>
@@ -77,9 +80,9 @@ $productUrl = base_url('products/' . e($product['slug']));
                     aria-label="Add <?= e($product['name']) ?> to cart"
                     onclick="event.stopPropagation(); event.preventDefault(); window.handleCardAddToCart(<?= (int)$product['id'] ?>, this);">
                 <span class="nw-atc-icon-wrap">
-                    <i class="fas fa-shopping-bag"></i>
+                    <svg class="nw-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
                 </span>
-                <span class="nw-atc-text">Add</span>
+                <span class="nw-atc-text"><?= t('product.add_to_cart') ?></span>
             </button>
         </div>
     </div>

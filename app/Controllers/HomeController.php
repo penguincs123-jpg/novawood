@@ -33,23 +33,8 @@ class HomeController extends Controller
             return $db->fetchAll("SELECT * FROM `sliders` WHERE `is_active` = 1 ORDER BY `sort_order` ASC");
         });
 
-        // 2. Fetch active banners for promo
-        $banners = $cache->remember('home_banners', 3600, function() use ($db) {
-            return $db->fetchAll("SELECT * FROM `banners` WHERE `is_active` = 1 ORDER BY `sort_order` ASC LIMIT 3");
-        });
 
         // 3. Fetch featured categories
-        $check = $db->fetchOne("SELECT `image` FROM `categories` WHERE `slug` = 'office-furniture' LIMIT 1");
-        if (empty($check['image'])) {
-            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'office-furniture'");
-            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'bedroom'");
-            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'living-room'");
-            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'kitchen'");
-            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'doors'");
-            $db->query("UPDATE `categories` SET `image` = 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?q=80&w=1200&auto=format&fit=crop' WHERE `slug` = 'wood-materials'");
-            $cache->delete('home_categories');
-        }
-
         $categories = $cache->remember('home_categories', 3600, function() use ($db) {
             return $db->fetchAll("
                 SELECT c.*, COUNT(p.id) as product_count 
@@ -127,7 +112,6 @@ class HomeController extends Controller
             'has_markdown'     => true,
             'title'            => 'Nova Wood - Premium Office Furniture & Handcrafted Wood',
             'sliders'          => $sliders,
-            'banners'          => $banners,
             'categories'       => $categories,
             'officeProducts'   => $officeProducts,
             'featuredProducts' => $featuredProducts,

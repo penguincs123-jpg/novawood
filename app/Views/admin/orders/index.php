@@ -59,7 +59,7 @@
                                     <small class="text-muted"><?= e($order['email']) ?></small>
                                 </td>
                                 <td><span class="fw-bold text-dark"><?= currency($order['grand_total']) ?></span></td>
-                                <td><span class="badge bg-light text-dark border text-uppercase small"><?= e($order['payment_method']) ?></span></td>
+                                <td><span class="badge bg-light text-dark border text-uppercase small"><?= e(payment_method_label($order)) ?></span></td>
                                 <td>
                                     <span class="badge bg-<?= order_status_badge($order['status']) ?> text-white small">
                                         <?= ucfirst($order['status']) ?>

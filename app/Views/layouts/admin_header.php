@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -135,9 +135,7 @@
             <a href="<?= base_url('admin/sliders') ?>" class="list-group-item-action <?= str_starts_with($currentUrl, '/admin/sliders') ? 'active' : '' ?>">
                 <i class="fas fa-sliders-h"></i> Sliders
             </a>
-            <a href="<?= base_url('admin/banners') ?>" class="list-group-item-action <?= str_starts_with($currentUrl, '/admin/banners') ? 'active' : '' ?>">
-                <i class="fas fa-image"></i> Banners
-            </a>
+
             <a href="<?= base_url('admin/reviews') ?>" class="list-group-item-action <?= str_starts_with($currentUrl, '/admin/reviews') ? 'active' : '' ?>">
                 <i class="fas fa-star"></i> Reviews
             </a>
@@ -150,9 +148,27 @@
             <a href="<?= base_url('admin/activity') ?>" class="list-group-item-action <?= str_starts_with($currentUrl, '/admin/activity') ? 'active' : '' ?>">
                 <i class="fas fa-history"></i> Activity Logs
             </a>
-            <a href="<?= base_url('admin/reports/sales') ?>" class="list-group-item-action <?= str_starts_with($currentUrl, '/admin/reports') ? 'active' : '' ?>">
-                <i class="fas fa-chart-line"></i> Sales Reports
-            </a>
+            <!-- Reports Dropdown -->
+            <div class="<?= str_starts_with($currentUrl, '/admin/reports') ? 'reports-open' : '' ?>">
+                <div class="list-group-item-action d-flex align-items-center justify-content-between <?= str_starts_with($currentUrl, '/admin/reports') ? 'active' : '' ?>" style="cursor:pointer;" onclick="document.getElementById('reportsSubmenu').classList.toggle('d-none')">
+                    <span><i class="fas fa-chart-line"></i> Reports</span>
+                    <i class="fas fa-chevron-down small"></i>
+                </div>
+                <div id="reportsSubmenu" class="<?= str_starts_with($currentUrl, '/admin/reports') ? '' : 'd-none' ?>" style="background: rgba(0,0,0,0.05); padding-left: 1rem;">
+                    <a href="<?= base_url('admin/reports/sales') ?>" class="list-group-item-action small <?= $currentUrl === '/admin/reports/sales' ? 'active' : '' ?>">
+                        <i class="fas fa-dollar-sign" style="width:20px;"></i> Sales
+                    </a>
+                    <a href="<?= base_url('admin/reports/products') ?>" class="list-group-item-action small <?= $currentUrl === '/admin/reports/products' ? 'active' : '' ?>">
+                        <i class="fas fa-box" style="width:20px;"></i> Products
+                    </a>
+                    <a href="<?= base_url('admin/reports/customers') ?>" class="list-group-item-action small <?= $currentUrl === '/admin/reports/customers' ? 'active' : '' ?>">
+                        <i class="fas fa-user-friends" style="width:20px;"></i> Customers
+                    </a>
+                    <a href="<?= base_url('admin/reports/inventory') ?>" class="list-group-item-action small <?= $currentUrl === '/admin/reports/inventory' ? 'active' : '' ?>">
+                        <i class="fas fa-warehouse" style="width:20px;"></i> Inventory
+                    </a>
+                </div>
+            </div>
             <a href="<?= base_url('admin/settings') ?>" class="list-group-item-action <?= str_starts_with($currentUrl, '/admin/settings') ? 'active' : '' ?>">
                 <i class="fas fa-cog"></i> Settings
             </a>

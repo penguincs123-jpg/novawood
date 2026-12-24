@@ -52,28 +52,38 @@ $(document).ready(function () {
     /* ══════════════════════════════════════════════
        4. MOBILE MENU
        ══════════════════════════════════════════════ */
+    const $mobileToggle = $('#nwMobileToggle');
+    const $mobileMenu   = $('#nwMobileMenu');
+    const $mobileOverlay = $('#nwMobileOverlay');
+    let mobileMenuReturnFocus = null;
+
     function openMobileMenu() {
-        $('#nwMobileMenu').addClass('open').attr('aria-hidden', 'false');
-        $('#nwMobileOverlay').addClass('open');
-        $('#nwMobileToggle i').removeClass('fa-bars').addClass('fa-times');
-        $('body').css('overflow', 'hidden');
+        mobileMenuReturnFocus = document.activeElement;
+        $mobileMenu.addClass('open').attr('aria-hidden', 'false');
+        $mobileOverlay.addClass('open').attr('aria-hidden', 'false');
+        $mobileToggle.attr({ 'aria-expanded': 'true', 'aria-label': 'Close menu' });
+        $('body').addClass('nw-menu-open').css('overflow', 'hidden');
+        $('#nwMobileClose').trigger('focus');
     }
 
     function closeMobileMenu() {
-        $('#nwMobileMenu').removeClass('open').attr('aria-hidden', 'true');
-        $('#nwMobileOverlay').removeClass('open');
-        $('#nwMobileToggle i').removeClass('fa-times').addClass('fa-bars');
-        $('body').css('overflow', '');
+        $mobileMenu.removeClass('open').attr('aria-hidden', 'true');
+        $mobileOverlay.removeClass('open').attr('aria-hidden', 'true');
+        $mobileToggle.attr({ 'aria-expanded': 'false', 'aria-label': 'Open menu' });
+        $('body').removeClass('nw-menu-open').css('overflow', '');
+        if (mobileMenuReturnFocus && typeof mobileMenuReturnFocus.focus === 'function') {
+            mobileMenuReturnFocus.focus();
+        }
     }
 
-    $('#nwMobileToggle').on('click', function () {
-        $('#nwMobileMenu').hasClass('open') ? closeMobileMenu() : openMobileMenu();
+    $mobileToggle.on('click', function () {
+        $mobileMenu.hasClass('open') ? closeMobileMenu() : openMobileMenu();
     });
     $('#nwMobileClose').on('click', closeMobileMenu);
-    $('#nwMobileOverlay').on('click', closeMobileMenu);
+    $mobileOverlay.on('click', closeMobileMenu);
     $('#nwMobileMenu .nw-nav-link').on('click', function () { closeMobileMenu(); });
     $(document).on('keydown', function (e) {
-        if (e.key === 'Escape' && $('#nwMobileMenu').hasClass('open')) closeMobileMenu();
+        if (e.key === 'Escape' && $mobileMenu.hasClass('open')) closeMobileMenu();
     });
 
     /* ══════════════════════════════════════════════
@@ -148,20 +158,35 @@ $(document).ready(function () {
                         $btn.removeClass('nw-atc--success');
                     }, 1400);
 
-                    // Update count badge & storage
-                    updateCartCount();
-                    showToast('Added to Cart', res.message || 'Item added successfully.', 'success');
+                    // Update count badge & storage immediately using the returned value
+                    const count = (res.data && res.data.cart_count !== undefined) ? parseInt(res.data.cart_count, 10) : null;
+                    if (count !== null) {
+                        setCartBadge(count);
+                        localStorage.setItem('nw_cart_count', count);
+                    } else {
+                        updateCartCount();
+                    }
+
+                    const title = window.NW_LANG && window.NW_LANG.success ? window.NW_LANG.success : 'Success';
+                    const message = window.NW_LANG && window.NW_LANG.added_to_cart ? window.NW_LANG.added_to_cart : 'Item added successfully.';
+                    showToast(title, message, 'success');
                 } else {
-                    showToast('Error', (res && res.message) ? res.message : 'Could not add item.', 'danger');
+                    const title = window.NW_LANG && window.NW_LANG.error ? window.NW_LANG.error : 'Notice';
+                    const message = (res && res.message) ? res.message : 'Could not add item.';
+                    showToast(title, message, 'danger');
                 }
             },
             error: function (xhr) {
                 $btn.removeClass('nw-atc--loading').prop('disabled', false);
                 if (xhr.status === 401) {
-                    showToast('Login Required', 'Please log in to add items to cart.', 'warning');
+                    const title = window.NW_LANG && window.NW_LANG.login_required ? window.NW_LANG.login_required : 'Login Required';
+                    const message = window.NW_LANG && window.NW_LANG.login_required ? window.NW_LANG.login_required : 'Please log in to add items to cart.';
+                    showToast(title, message, 'warning');
                     setTimeout(function () { window.location.href = getUrl('login'); }, 1500);
                 } else {
-                    showToast('Error', 'Could not add item. Please try again.', 'danger');
+                    const title = window.NW_LANG && window.NW_LANG.error ? window.NW_LANG.error : 'Error';
+                    const message = window.NW_LANG && window.NW_LANG.error ? window.NW_LANG.error : 'Could not add item. Please try again.';
+                    showToast(title, message, 'danger');
                 }
             }
         });
@@ -231,7 +256,7 @@ $(document).ready(function () {
         $input.on('keyup', function () {
             clearTimeout(searchTimer);
             const query     = $(this).val().trim();
-            const $dropdown = $('#search-results-dropdown');
+            const $dropdown = $(this).siblings('.list-group');
 
             if (query.length < 2) { $dropdown.hide(); return; }
 
@@ -263,10 +288,14 @@ $(document).ready(function () {
     }
 
     handleSearchInput($('#search-input'));
+    handleSearchInput($('#search-input-mobile'));
 
     $(document).on('click', function (e) {
         if (!$(e.target).closest('#search-wrapper').length) {
             $('#search-results-dropdown').hide();
+        }
+        if (!$(e.target).closest('#search-wrapper-mobile').length) {
+            $('#search-results-dropdown-mobile').hide();
         }
     });
 

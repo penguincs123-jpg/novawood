@@ -18,7 +18,6 @@ class BannerController extends Controller
         $this->verifyCsrf();
         $db = \App\Core\Database::getInstance();
         $db->insert('banners', ['title'=>$req->post('title'),'url'=>$req->post('url'),'position'=>$req->post('position','home'),'is_active'=>1,'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')]);
-        (new \App\Services\CacheService())->clear();
         $this->redirectWithSuccess('/admin/banners', 'Banner created.');
     }
     public function delete(Request $req, Response $res, array $params): void
@@ -26,7 +25,6 @@ class BannerController extends Controller
         $this->verifyCsrf();
         $db = \App\Core\Database::getInstance();
         $db->delete('banners', ['id' => $params['id']]);
-        (new \App\Services\CacheService())->clear();
         $this->redirectWithSuccess('/admin/banners', 'Banner deleted.');
     }
 }

@@ -19,7 +19,7 @@
             <div>
                 <h3 class="fw-bold text-dark">Nova Wood</h3>
                 <p class="text-muted small mb-0">Premium Wood Furniture & Materials</p>
-                <p class="text-muted small mb-0">info@novawood.com</p>
+                <p class="text-muted small mb-0"><?= \App\Services\AgentService::EMAIL ?></p>
             </div>
             <div class="text-end">
                 <h5 class="fw-bold">INVOICE</h5>
@@ -42,7 +42,7 @@
             </div>
             <div class="col-6 text-end">
                 <h6 class="text-uppercase small fw-bold text-muted mb-2">Payment:</h6>
-                <span class="badge bg-light text-dark border text-uppercase"><?= e($order['payment_method']) ?></span>
+                <span class="badge bg-light text-dark border text-uppercase"><?= e(payment_method_label($order)) ?></span>
             </div>
         </div>
 

@@ -135,14 +135,14 @@ class Router
     {
         // Merge group attributes
         $prefix      = $this->getGroupAttribute('prefix', '');
-        $middlewares = $this->getGroupAttribute('middleware', []);
+        $middlewares = $this->getGroupMiddlewares();
 
         $uri = '/' . trim($prefix . '/' . trim($uri, '/'), '/');
 
         $route = [
             'uri'         => $uri,
             'action'      => $action,
-            'middlewares' => (array) $middlewares,
+            'middlewares' => $middlewares,
             'pattern'     => $this->buildPattern($uri),
         ];
 
@@ -163,6 +163,24 @@ class Router
             }
         }
         return $default;
+    }
+
+    /**
+     * Merge middlewares from all levels of the group stack (outermost first).
+     */
+    private function getGroupMiddlewares(): array
+    {
+        $middlewares = [];
+        foreach ($this->groupStack as $group) {
+            if (!empty($group['middleware'])) {
+                foreach ((array) $group['middleware'] as $mw) {
+                    if (!in_array($mw, $middlewares, true)) {
+                        $middlewares[] = $mw;
+                    }
+                }
+            }
+        }
+        return $middlewares;
     }
 
     private function buildPattern(string $uri): string

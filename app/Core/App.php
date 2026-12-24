@@ -43,9 +43,15 @@ $app->singleton('response', fn() => new Response());
 $app->singleton('router',   fn() => new Router($app));
 
 // -------------------------------------------------------
-// 4. Start Session
+// 4. Start Session & Initialize Language
 // -------------------------------------------------------
 $app->make('session')->start();
+
+// Initialize translation system: session > cookie > default 'ar'
+$sessionLocale = $app->make('session')->get('locale');
+$cookieLocale  = $_COOKIE['nw_locale'] ?? null;
+$activeLocale  = $sessionLocale ?? $cookieLocale ?? 'ar';
+\App\Libraries\Lang::init($activeLocale);
 
 // -------------------------------------------------------
 // 5. Register Routes

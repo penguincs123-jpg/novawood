@@ -1,14 +1,14 @@
-﻿<?php require VIEW_PATH . '/layouts/header.php'; ?>
+<?php require VIEW_PATH . '/layouts/header.php'; ?>
 
 <div class="container py-5">
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="fw-bold text-primary mb-1" style="font-family: 'Outfit', sans-serif;">My Wishlist</h4>
-            <p class="text-muted small mb-0"><?= count($items) ?> saved item<?= count($items) !== 1 ? 's' : '' ?></p>
+            <h1 class="h4 fw-bold text-primary mb-1" style="font-family: 'Outfit', sans-serif;"><?= t('nav.wishlist') ?></h1>
+            <p class="text-muted small mb-0"><?= locale() === 'ar' ? "يوجد " . count($items) . " منتجات محفوظة" : count($items) . " saved items" ?></p>
         </div>
         <a href="<?= base_url('products') ?>" class="btn btn-outline-secondary" style="border-radius: 25px;">
-            <i class="fas fa-shopping-bag me-2"></i>Continue Shopping
+            <i class="fas fa-shopping-bag me-2"></i><?= t('cart.continue_shopping') ?>
         </a>
     </div>
 
@@ -16,10 +16,10 @@
         <?php if (empty($items)): ?>
             <div class="card border-0 shadow-sm p-5 bg-white text-center" style="border-radius: var(--radius-md);">
                 <i class="far fa-heart text-muted" style="font-size: 4rem; opacity: 0.2;"></i>
-                <h5 class="fw-bold text-dark mt-4 mb-2">Your Wishlist is Empty</h5>
-                <p class="text-muted mb-4">Save products you love to review and purchase later.</p>
+                <h5 class="fw-bold text-dark mt-4 mb-2"><?= locale() === 'ar' ? 'قائمة مفضلتك فارغة' : 'Your Wishlist is Empty' ?></h5>
+                <p class="text-muted mb-4"><?= locale() === 'ar' ? 'احفظ المنتجات التي تحبها هنا لتستعرضها وتشتريها لاحقاً.' : 'Save products you love to review and purchase later.' ?></p>
                 <a href="<?= base_url('products') ?>" class="btn btn-primary mx-auto px-5" style="border-radius: 25px; width: fit-content;">
-                    <i class="fas fa-search me-2"></i>Browse Products
+                    <i class="fas fa-search me-2"></i><?= locale() === 'ar' ? 'تصفح المنتجات' : 'Browse Products' ?>
                 </a>
             </div>
         <?php else: ?>
@@ -37,13 +37,13 @@
                                          alt="<?= e($item['name']) ?>">
                                 </a>
                                 <?php if ($item['sale_price']): ?>
-                                    <span class="badge bg-danger position-absolute top-0 start-0 m-2">Sale</span>
+                                    <span class="badge bg-danger position-absolute top-0 start-0 m-2"><?= t('product.sale') ?></span>
                                 <?php endif; ?>
 
                                 <!-- Remove from Wishlist -->
                                 <button class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle remove-wishlist-btn"
                                         data-product-id="<?= $item['product_id'] ?>"
-                                        title="Remove from wishlist"
+                                        title="<?= t('product.remove_from_wishlist') ?>"
                                         style="width: 32px; height: 32px; padding: 0;">
                                     <i class="fas fa-heart text-danger small"></i>
                                 </button>
@@ -64,10 +64,10 @@
                                     </div>
 
                                     <button type="button" class="btn btn-secondary w-100 btn-sm btn-add-to-cart" 
-                                            data-id="<?= $item['product_id'] ?>" 
-                                            data-qty="1" 
-                                            style="border-radius: 20px;">
-                                        <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                             data-id="<?= $item['product_id'] ?>" 
+                                             data-qty="1" 
+                                             style="border-radius: 20px;">
+                                        <i class="fas fa-cart-plus me-1"></i><?= t('product.add_to_cart') ?>
                                     </button>
                                 </div>
                             </div>
@@ -84,7 +84,7 @@ document.querySelectorAll('.remove-wishlist-btn').forEach(btn => {
     btn.addEventListener('click', function() {
         const productId = this.dataset.productId;
         const token = '<?= csrf_token() ?>';
-        fetch('/wishlist/remove', {
+        fetch('<?= base_url('wishlist/remove') ?>', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: `product_id=${productId}&_csrf_token=${token}`

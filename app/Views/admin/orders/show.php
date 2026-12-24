@@ -1,4 +1,4 @@
-﻿<?php require VIEW_PATH . '/layouts/admin_header.php'; ?>
+<?php require VIEW_PATH . '/layouts/admin_header.php'; ?>
 
 <div class="container-fluid px-4 py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -29,7 +29,7 @@
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
-                                            <img src="/public/<?= e($item['thumbnail'] ?? '') ?>" class="rounded" style="width:40px;height:40px;object-fit:cover;" onerror="this.src='https://placehold.co/80'">
+                                            <img src="<?= e(product_image($item['thumbnail'] ?? '')) ?>" class="rounded" style="width:40px;height:40px;object-fit:cover;" onerror="this.src='https://placehold.co/80'">
                                             <span class="fw-semibold small text-dark"><?= e($item['product_name']) ?></span>
                                         </div>
                                     </td>
@@ -110,13 +110,48 @@
                 <h6 class="fw-bold text-dark mb-3">Payment Info</h6>
                 <div class="d-flex justify-content-between small">
                     <span class="text-muted">Method</span>
-                    <span class="badge bg-light text-dark border text-uppercase"><?= e($order['payment_method']) ?></span>
+                    <span class="badge bg-light text-dark border text-uppercase"><?= e(payment_method_label($order)) ?></span>
+                </div>
+                <div class="d-flex justify-content-between small mt-2">
+                    <span class="text-muted">Status</span>
+                    <span class="badge bg-<?= $order['payment_status'] === 'paid' ? 'success' : 'warning text-dark' ?>">
+                        <?= ucfirst($order['payment_status']) ?>
+                    </span>
                 </div>
                 <div class="d-flex justify-content-between small mt-2">
                     <span class="text-muted">Date</span>
                     <span class="text-dark"><?= format_date($order['created_at']) ?></span>
                 </div>
             </div>
+
+            <!-- Transfer Receipt (Vodafone Cash / InstaPay) -->
+            <?php if (!empty($order['payment_receipt'])): ?>
+                <div class="card border-0 shadow-sm p-4 bg-white mb-4" style="border-radius: var(--radius-sm); border-left: 4px solid #198754 !important;">
+                    <h6 class="fw-bold text-dark mb-3">
+                        <i class="fas fa-image text-success me-1"></i> Transfer Receipt
+                    </h6>
+                    <a href="<?= e($order['payment_receipt']) ?>" target="_blank" rel="noopener">
+                        <img src="<?= e($order['payment_receipt']) ?>"
+                             alt="Transfer Receipt"
+                             class="img-fluid rounded border w-100"
+                             style="max-height: 280px; object-fit: contain; background: #f8f9fa;"
+                             onerror="this.outerHTML='<div class=\'alert alert-warning small mb-0\'>Image could not be loaded.</div>'">
+                    </a>
+                    <div class="mt-3 d-flex gap-2">
+                        <a href="<?= e($order['payment_receipt']) ?>"
+                           target="_blank"
+                           class="btn btn-sm btn-outline-primary flex-fill"
+                           rel="noopener">
+                            <i class="fas fa-external-link-alt me-1"></i> View Full Size
+                        </a>
+                        <a href="<?= e($order['payment_receipt']) ?>"
+                           download
+                           class="btn btn-sm btn-success flex-fill">
+                            <i class="fas fa-download me-1"></i> Download
+                        </a>
+                    </div>
+                </div>
+            <?php endif; ?>
 
             <!-- Status History -->
             <?php if (!empty($order['status_history'])): ?>

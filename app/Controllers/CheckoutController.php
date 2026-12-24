@@ -75,6 +75,12 @@ class CheckoutController extends Controller
         $country      = trim((string) $request->post('country', 'Egypt'));
         $paymentMethod = $request->post('payment_method', 'cash');
 
+        // There is no card gateway, so only methods we can really collect are accepted.
+        if (!in_array($paymentMethod, ['cash', 'vodafone_cash', 'instapay'], true)) {
+            $this->error(t('messages.error'));
+            return;
+        }
+
         if (!$email || !$name || !$phone || !$addressLine1 || !$city) {
             $this->error('Please fill in all required shipping fields.');
             return;
@@ -91,19 +97,24 @@ class CheckoutController extends Controller
             $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
             $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
             if (!in_array($ext, $allowed)) {
-                $this->error('Invalid receipt file type. Only images are allowed.');
+                $this->error('Invalid file type. Only JPG, PNG, WEBP, or GIF images are allowed.');
+                return;
+            }
+            // Max 2 MB
+            if ($file['size'] > 2 * 1024 * 1024) {
+                $this->error('Receipt image is too large. Maximum allowed size is 2 MB.');
                 return;
             }
             $filename = uniqid('receipt_', true) . '.' . $ext;
-            $destDir = PUBLIC_PATH . '/uploads/payments';
+            $destDir = PUBLIC_PATH . '/uploads/receipts';
             if (!is_dir($destDir)) {
-                mkdir($destDir, 0777, true);
+                mkdir($destDir, 0755, true);
             }
             if (!move_uploaded_file($file['tmp_name'], $destDir . '/' . $filename)) {
                 $this->error('Failed to save the receipt image. Please try again.');
                 return;
             }
-            $receiptPath = '/uploads/payments/' . $filename;
+            $receiptPath = '/uploads/receipts/' . $filename;
         }
 
         // Validate Stock Availability in Inventory
@@ -113,6 +124,25 @@ class CheckoutController extends Controller
                 $this->error("Oversold Alert: Only {$item['stock_quantity']} units of [{$item['name']}] are available in inventory.");
                 return;
             }
+        }
+
+        // Prevent duplicate order submission (within 20 seconds)
+        if ($this->session->isLoggedIn()) {
+            $lastOrderQuery  = "SELECT id, order_number, created_at FROM `orders`
+                                WHERE `user_id` = ? AND `grand_total` = ? AND `status` = 'pending'
+                                ORDER BY `created_at` DESC LIMIT 1";
+            $lastOrderParams = [$this->session->getUserId(), $cartWithItems['grand_total']];
+        } else {
+            $lastOrderQuery  = "SELECT id, order_number, created_at FROM `orders`
+                                WHERE `guest_email` = ? AND `grand_total` = ? AND `status` = 'pending'
+                                ORDER BY `created_at` DESC LIMIT 1";
+            $lastOrderParams = [$email, $cartWithItems['grand_total']];
+        }
+
+        $lastOrder = $db->fetchOne($lastOrderQuery, $lastOrderParams);
+        if ($lastOrder && (time() - strtotime($lastOrder['created_at'])) < 20) {
+            $this->success(t('messages.order_placed'), ['redirect' => "/checkout/success/{$lastOrder['order_number']}"]);
+            return;
         }
 
         // Create Snapshots
@@ -128,12 +158,10 @@ class CheckoutController extends Controller
 
         $orderNumber = generate_order_number();
 
-        $orderId = $db->transaction(function($db) use ($request, $cartWithItems, $shippingAddress, $orderNumber, $paymentMethod, $email, $name, $phone, $receiptPath) {
+        try {
+            $orderId = $db->transaction(function($db) use ($request, $cartWithItems, $shippingAddress, $orderNumber, $paymentMethod, $email, $name, $phone, $receiptPath) {
             // Determine initial payment status
             $paymentStatus = 'unpaid';
-            if ($paymentMethod === 'visa') {
-                $paymentStatus = 'paid';
-            }
 
             // 1. Insert Order
             $orderId = $this->orderModel->create([
@@ -142,7 +170,8 @@ class CheckoutController extends Controller
                 'coupon_id'       => $cartWithItems['coupon_id'] ?: null,
                 'status'          => 'pending',
                 'payment_status'  => $paymentStatus,
-                'payment_method'  => $paymentMethod,
+                // The column has no wallet values; payments.gateway keeps the exact method (see payment_method_label()).
+                'payment_method'  => $paymentMethod === 'cash' ? 'cash' : 'bank_transfer',
                 'subtotal'        => $cartWithItems['subtotal'],
                 'tax_amount'      => 0.00,
                 'shipping_amount' => $cartWithItems['shipping'],
@@ -172,21 +201,6 @@ class CheckoutController extends Controller
                     'status'         => 'pending',
                     'payload'        => json_encode(['receipt_image' => $receiptPath]),
                     'paid_at'        => null,
-                    'created_at'     => date('Y-m-d H:i:s'),
-                    'updated_at'     => date('Y-m-d H:i:s'),
-                ]);
-            } else if ($paymentMethod === 'visa') {
-                $db->insert('payments', [
-                    'order_id'       => $orderId,
-                    'user_id'        => $this->session->getUserId(),
-                    'transaction_id' => uniqid('SIM_TXN_', true),
-                    'gateway'        => 'simulation',
-                    'method'         => 'card',
-                    'amount'         => $cartWithItems['grand_total'],
-                    'currency'       => 'EGP',
-                    'status'         => 'success',
-                    'payload'        => json_encode(['simulated' => true]),
-                    'paid_at'        => date('Y-m-d H:i:s'),
                     'created_at'     => date('Y-m-d H:i:s'),
                     'updated_at'     => date('Y-m-d H:i:s'),
                 ]);
@@ -267,7 +281,11 @@ class CheckoutController extends Controller
             }
         }
 
-        $this->success('Order placed successfully!', ['redirect' => "/checkout/success/{$orderNumber}"]);
+        $this->success(t('messages.order_placed'), ['redirect' => base_url("checkout/success/{$orderNumber}")]);
+        } catch (\Throwable $e) {
+            error_log('[CheckoutController] Transaction or order insertion failed: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+            $this->error(t('messages.error'));
+        }
     }
 
     public function orderSuccess(Request $request, Response $response, array $params): void

@@ -1,5 +1,5 @@
 -- ============================================================
--- Nova Wood E-Commerce Database Schema
+-- Nova Wood E-Commerce Database Schema (Modified for Hostinger)
 -- Version: 1.0.0
 -- Engine: InnoDB | Charset: utf8mb4 | Collation: utf8mb4_unicode_ci
 -- ============================================================
@@ -7,12 +7,6 @@
 SET FOREIGN_KEY_CHECKS = 0;
 SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';
 SET time_zone = '+00:00';
-
-CREATE DATABASE IF NOT EXISTS `nova_wood`
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE `nova_wood`;
 
 -- ============================================================
 -- TABLE: roles
@@ -112,17 +106,17 @@ CREATE TABLE `addresses` (
 -- TABLE: suppliers
 -- ============================================================
 CREATE TABLE `suppliers` (
-    `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `name`         VARCHAR(160) NOT NULL,
-    `company`      VARCHAR(160) DEFAULT NULL,
-    `email`        VARCHAR(180) DEFAULT NULL,
-    `phone`        VARCHAR(20)  DEFAULT NULL,
-    `address`      TEXT         DEFAULT NULL,
-    `country`      VARCHAR(100) DEFAULT NULL,
-    `is_active`    TINYINT(1)   NOT NULL DEFAULT 1,
-    `notes`        TEXT         DEFAULT NULL,
-    `created_at`   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at`   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `id`            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name`          VARCHAR(160) NOT NULL,
+    `company`       VARCHAR(160) DEFAULT NULL,
+    `email`         VARCHAR(180) DEFAULT NULL,
+    `phone`         VARCHAR(20)  DEFAULT NULL,
+    `address`       TEXT         DEFAULT NULL,
+    `country`       VARCHAR(100) DEFAULT NULL,
+    `is_active`     TINYINT(1)   NOT NULL DEFAULT 1,
+    `notes`         TEXT         DEFAULT NULL,
+    `created_at`    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -275,7 +269,7 @@ CREATE TABLE `inventory_transactions` (
     KEY `idx_invt_product` (`product_id`),
     KEY `idx_invt_type`    (`type`),
     CONSTRAINT `fk_invt_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
-    CONSTRAINT `fk_invt_user`    FOREIGN KEY (`user_id`)    REFERENCES `users`    (`id`) ON DELETE SET NULL
+    CONSTRAINT `fk_invt_user`    FOREIGN KEY (`user_id`)    REFERENCES `users`     (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
@@ -316,7 +310,7 @@ CREATE TABLE `carts` (
     PRIMARY KEY (`id`),
     KEY `idx_cart_user`    (`user_id`),
     KEY `idx_cart_session` (`session_id`),
-    CONSTRAINT `fk_cart_user`   FOREIGN KEY (`user_id`)   REFERENCES `users`    (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_cart_user`    FOREIGN KEY (`user_id`)    REFERENCES `users`     (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_cart_coupon` FOREIGN KEY (`coupon_id`) REFERENCES `coupons`  (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -335,7 +329,7 @@ CREATE TABLE `cart_items` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_cart_product` (`cart_id`, `product_id`),
     KEY `idx_ci_product` (`product_id`),
-    CONSTRAINT `fk_ci_cart`    FOREIGN KEY (`cart_id`)    REFERENCES `carts`    (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_ci_cart`    FOREIGN KEY (`cart_id`)    REFERENCES `carts`     (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_ci_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -376,7 +370,7 @@ CREATE TABLE `orders` (
     KEY `idx_order_status`  (`status`),
     KEY `idx_order_payment` (`payment_status`),
     KEY `idx_order_date`    (`created_at`),
-    CONSTRAINT `fk_order_user`   FOREIGN KEY (`user_id`)   REFERENCES `users`   (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_order_user`    FOREIGN KEY (`user_id`)    REFERENCES `users`    (`id`) ON DELETE SET NULL,
     CONSTRAINT `fk_order_coupon` FOREIGN KEY (`coupon_id`) REFERENCES `coupons` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -621,26 +615,8 @@ CREATE TABLE `recently_viewed` (
     `user_id`    INT UNSIGNED DEFAULT NULL,
     `session_id` VARCHAR(128) DEFAULT NULL,
     `product_id` INT UNSIGNED NOT NULL,
-    `viewed_at`  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_rv_user_product`    (`user_id`,    `product_id`),
-    UNIQUE KEY `uq_rv_session_product` (`session_id`, `product_id`),
-    KEY `idx_rv_product` (`product_id`),
-    CONSTRAINT `fk_rv_user`    FOREIGN KEY (`user_id`)    REFERENCES `users`    (`id`) ON DELETE CASCADE,
-    CONSTRAINT `fk_rv_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ============================================================
--- TABLE: compare_list
--- ============================================================
-CREATE TABLE `compare_list` (
-    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `session_id` VARCHAR(128) NOT NULL,
-    `product_id` INT UNSIGNED NOT NULL,
-    `added_at`   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_compare` (`session_id`, `product_id`),
-    CONSTRAINT `fk_cmp_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `viewed_at`  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`)
+);
 
 SET FOREIGN_KEY_CHECKS = 1;

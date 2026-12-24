@@ -182,12 +182,18 @@ class Request
 
     /**
      * Strip tags and trim string input to prevent XSS.
+     * Arrays are sanitized recursively; other scalars are returned as-is.
      */
     private function sanitize(mixed $value): mixed
     {
         if (is_string($value)) {
             return htmlspecialchars(trim($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         }
+
+        if (is_array($value)) {
+            return array_map([$this, 'sanitize'], $value);
+        }
+
         return $value;
     }
 

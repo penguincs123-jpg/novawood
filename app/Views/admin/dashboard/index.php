@@ -181,7 +181,7 @@
                     <?php else: ?>
                         <?php foreach ($bestSellers as $prod): ?>
                             <div class="list-group-item px-0 py-2 d-flex align-items-center">
-                                <img src="/public/<?= e($prod['thumbnail']) ?>" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;" onerror="this.src='https://placehold.co/100';">
+                                <img src="<?= e(product_image($prod['thumbnail'])) ?>" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;" onerror="this.src='https://placehold.co/100';">
                                 <div class="flex-grow-1">
                                     <div class="fw-bold small text-dark"><?= e($prod['name']) ?></div>
                                     <small class="text-muted"><?= $prod['total_sold'] ?> sold</small>

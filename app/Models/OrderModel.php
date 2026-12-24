@@ -18,6 +18,7 @@ class OrderModel extends Model
         'currency', 'notes', 'shipping_address', 'billing_address', 'ip_address',
         'is_guest', 'guest_email', 'guest_name', 'guest_phone',
         'shipped_at', 'delivered_at', 'tracking_number', 'invoice_number',
+        'receipt_path', 'payment_receipt_path',
     ];
 
     public function findWithItems(int $id): ?array

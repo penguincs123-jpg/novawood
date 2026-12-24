@@ -27,7 +27,7 @@
                     <div>
                         <h3 class="fw-bold text-dark" style="font-family: 'Outfit', sans-serif;">Nova Wood</h3>
                         <p class="text-muted small mb-0">Premium Wood Furniture & Materials</p>
-                        <p class="text-muted small mb-0">info@novawood.com | +20 100 000 0000</p>
+                        <p class="text-muted small mb-0"><?= \App\Services\AgentService::EMAIL ?> | <?= \App\Services\AgentService::phone() ?></p>
                         <p class="text-muted small mb-0">Egypt</p>
                     </div>
                     <div class="text-end">
@@ -57,7 +57,7 @@
                     </div>
                     <div class="col-md-6 text-md-end">
                         <h6 class="fw-bold text-dark mb-2 text-uppercase small">Payment Method:</h6>
-                        <span class="badge bg-light text-dark border text-uppercase"><?= e($order['payment_method']) ?></span>
+                        <span class="badge bg-light text-dark border text-uppercase"><?= e(payment_method_label($order)) ?></span>
                     </div>
                 </div>
 

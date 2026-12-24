@@ -20,12 +20,16 @@ use App\Controllers\ReviewController;
 use App\Controllers\SearchController;
 use App\Controllers\ContactController;
 use App\Controllers\NewsletterController;
+use App\Controllers\LangController;
 use App\Middlewares\AuthMiddleware;
 use App\Middlewares\CsrfMiddleware;
 
 // -------------------------------------------------------
 // Public Routes
 // -------------------------------------------------------
+
+// Language Switcher
+$router->post('/lang/switch', [LangController::class, 'switch'], 'lang.switch');
 
 // Home
 $router->get('/',               [HomeController::class, 'index'],    'home');

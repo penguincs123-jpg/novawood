@@ -77,7 +77,7 @@ document.querySelectorAll('.inventory-update-form').forEach(form => {
         const id = this.dataset.id;
         const qty = this.querySelector('[name="quantity"]').value;
         const token = '<?= csrf_token() ?>';
-        fetch('/admin/inventory/' + id, {
+        fetch('<?= base_url("admin/inventory") ?>/' + id, {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: `quantity=${qty}&_csrf_token=${token}`

@@ -40,7 +40,7 @@ class CartController extends Controller
         $quantity  = (int) $request->post('quantity', 1);
 
         if ($productId <= 0 || $quantity <= 0) {
-            $this->error('Invalid product or quantity.');
+            $this->error(t('messages.error'));
             return;
         }
 
@@ -48,7 +48,7 @@ class CartController extends Controller
         $product = $productModel->find($productId);
 
         if (!$product) {
-            $this->error('Product not found.');
+            $this->error(t('messages.error'));
             return;
         }
 
@@ -56,8 +56,9 @@ class CartController extends Controller
         $price = (float) ($product['sale_price'] ?: $product['price']);
 
         $this->cartModel->addItem((int) $cart['id'], $productId, $quantity, $price);
+        $count = $this->cartModel->getItemCount((int) $cart['id']);
 
-        $this->success('Product added to cart!');
+        $this->success(t('messages.added_to_cart'), ['cart_count' => $count]);
     }
 
     public function update(Request $request, Response $response): void
@@ -67,8 +68,9 @@ class CartController extends Controller
 
         $cart = $this->cartModel->getOrCreateCart($this->session->getUserId(), session_id());
         $this->cartModel->updateItem((int) $cart['id'], $productId, $quantity);
+        $count = $this->cartModel->getItemCount((int) $cart['id']);
 
-        $this->success('Cart updated successfully.');
+        $this->success(t('messages.cart_updated'), ['cart_count' => $count]);
     }
 
     public function remove(Request $request, Response $response): void
@@ -77,8 +79,9 @@ class CartController extends Controller
 
         $cart = $this->cartModel->getOrCreateCart($this->session->getUserId(), session_id());
         $this->cartModel->removeItem((int) $cart['id'], $productId);
+        $count = $this->cartModel->getItemCount((int) $cart['id']);
 
-        $this->success('Item removed from cart.');
+        $this->success(t('messages.item_removed'), ['cart_count' => $count]);
     }
 
     public function clear(Request $request, Response $response): void
@@ -86,7 +89,7 @@ class CartController extends Controller
         $cart = $this->cartModel->getOrCreateCart($this->session->getUserId(), session_id());
         $this->cartModel->clearCart((int) $cart['id']);
 
-        $this->success('Cart cleared.');
+        $this->success(t('messages.cart_cleared'), ['cart_count' => 0]);
     }
 
     public function applyCoupon(Request $request, Response $response): void
@@ -94,7 +97,7 @@ class CartController extends Controller
         $code = trim((string) $request->post('coupon_code'));
 
         if (empty($code)) {
-            $this->error('Please enter a coupon code.');
+            $this->error(t('messages.error'));
             return;
         }
 
@@ -105,24 +108,24 @@ class CartController extends Controller
              AND (starts_at IS NULL OR starts_at <= NOW())
              AND (expires_at IS NULL OR expires_at >= NOW())
              LIMIT 1",
-            [$code]
+             [$code]
         );
 
         if (!$coupon) {
-            $this->error('Invalid or expired coupon code.');
+            $this->error(t('messages.invalid_coupon'));
             return;
         }
 
         // Verify limits
         if ($coupon['usage_limit'] !== null && $coupon['used_count'] >= $coupon['usage_limit']) {
-            $this->error('This coupon has reached its usage limit.');
+            $this->error(t('messages.invalid_coupon'));
             return;
         }
 
         $cart = $this->cartModel->getOrCreateCart($this->session->getUserId(), session_id());
         $this->cartModel->applyCoupon((int) $cart['id'], (int) $coupon['id']);
 
-        $this->success('Coupon applied successfully!');
+        $this->success(t('messages.coupon_applied'));
     }
 
     public function count(Request $request, Response $response): void

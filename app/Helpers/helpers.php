@@ -65,9 +65,6 @@ if (!function_exists('abort')) {
 }
 
 if (!function_exists('csrf_field')) {
-    /**
-     * Generate a hidden CSRF input field for forms.
-     */
     function csrf_field(): string
     {
         $token = session()->csrfToken();
@@ -83,9 +80,6 @@ if (!function_exists('csrf_token')) {
 }
 
 if (!function_exists('method_field')) {
-    /**
-     * Generate a hidden _method field for PUT/PATCH/DELETE forms.
-     */
     function method_field(string $method): string
     {
         return "<input type=\"hidden\" name=\"_method\" value=\"{$method}\">";
@@ -93,25 +87,17 @@ if (!function_exists('method_field')) {
 }
 
 if (!function_exists('asset')) {
-    /**
-     * Generate URL to a public asset.
-     * Uses the dynamic HTTP_HOST so it works from any device on the network.
-     */
     function asset(string $path): string
     {
         $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
         $host     = $_SERVER['HTTP_HOST'] ?? 'localhost';
         $basePath = base_path();
-        // base_path() returns e.g. /Nova-wood/public, we need /Nova-wood/public
         $base = rtrim("{$protocol}://{$host}{$basePath}", '/');
         return $base . '/' . ltrim($path, '/');
     }
 }
 
 if (!function_exists('url')) {
-    /**
-     * Generate absolute URL.
-     */
     function url(string $path = ''): string
     {
         $base = rtrim(config('APP_URL', ''), '/');
@@ -121,36 +107,51 @@ if (!function_exists('url')) {
 
 if (!function_exists('base_path')) {
     /**
-     * Get the base path prefix (e.g., /Nova-wood/public) for use in redirects.
+     * Returns the application's URL subdirectory.
+     *
+     * Local XAMPP example: http://localhost/nova-wood  => /nova-wood
+     * Production example: https://novawoodeg.com     => empty string
+     *
+     * Keep APP_URL correct in each environment:
+     * Local:      APP_URL=http://localhost/nova-wood
+     * Production: APP_URL=https://novawoodeg.com
      */
     function base_path(): string
     {
-        static $basePath = null;
-        if ($basePath === null) {
-            $script   = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
-            $basePath = rtrim(dirname($script), '/\\');
+        $configuredUrl = trim((string) config('APP_URL', ''));
+
+        if ($configuredUrl !== '') {
+            $configuredPath = parse_url($configuredUrl, PHP_URL_PATH);
+
+            if (is_string($configuredPath) && $configuredPath !== '' && $configuredPath !== '/') {
+                return '/' . trim($configuredPath, '/');
+            }
         }
-        return $basePath;
+
+        // Safe fallback for local XAMPP when APP_URL is missing.
+        $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        if ($host === 'localhost' || str_starts_with($host, 'localhost:') || $host === '127.0.0.1' || str_starts_with($host, '127.0.0.1:')) {
+            return '/nova-wood';
+        }
+
+        return '';
     }
 }
 
 if (!function_exists('base_url')) {
-    /**
-     * Detect the app base URL dynamically (useful on XAMPP).
-     */
     function base_url(string $path = ''): string
     {
         $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
         $host     = $_SERVER['HTTP_HOST'] ?? 'localhost';
         $base     = rtrim("{$protocol}://{$host}" . base_path(), '/');
-        return $base . '/' . ltrim($path, '/');
+
+        return $path === ''
+            ? $base . '/'
+            : $base . '/' . ltrim($path, '/');
     }
 }
 
 if (!function_exists('e')) {
-    /**
-     * Escape HTML special characters.
-     */
     function e(mixed $value): string
     {
         return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -158,26 +159,18 @@ if (!function_exists('e')) {
 }
 
 if (!function_exists('currency')) {
-    /**
-     * Format a number as currency.
-     */
     function currency(float|int $amount, string $symbol = 'EGP '): string
     {
-        return $symbol . number_format((float) $amount, 2);
+        $amount = (float) $amount;
+        $number = number_format($amount, floor($amount) === $amount ? 0 : 2);
+        return $symbol === 'EGP ' && locale() === 'ar' ? $number . ' ج.م' : $symbol . $number;
     }
 }
 
 if (!function_exists('slug')) {
-    /**
-     * Generate a URL-friendly slug.
-     * Strips Arabic/non-ASCII characters and converts to ASCII-safe format.
-     * If no ASCII characters remain, converts each word to its romanized length placeholder.
-     */
     function slug(string $text): string
     {
         $text = mb_strtolower($text, 'UTF-8');
-
-        // Replace Arabic/Persian characters with ASCII transliteration map
         $arabicMap = [
             'أ'=>'a','ا'=>'a','إ'=>'e','آ'=>'a','ب'=>'b','ت'=>'t','ث'=>'th',
             'ج'=>'j','ح'=>'h','خ'=>'kh','د'=>'d','ذ'=>'th','ر'=>'r','ز'=>'z',
@@ -188,19 +181,13 @@ if (!function_exists('slug')) {
             'ً'=>'','ٌ'=>'','ٍ'=>'','َ'=>'','ُ'=>'','ِ'=>'','ّ'=>'','ْ'=>'',
         ];
         $text = str_replace(array_keys($arabicMap), array_values($arabicMap), $text);
-
-        // Keep only ASCII letters, digits, spaces, hyphens
         $text = preg_replace('/[^a-z0-9\s-]/', '', $text);
         $text = preg_replace('/[\s-]+/', '-', trim($text));
         return trim($text, '-') ?: 'product';
     }
 }
 
-
 if (!function_exists('truncate')) {
-    /**
-     * Truncate a string to a given length.
-     */
     function truncate(string $text, int $length = 100, string $suffix = '...'): string
     {
         if (mb_strlen($text) <= $length) {
@@ -211,13 +198,9 @@ if (!function_exists('truncate')) {
 }
 
 if (!function_exists('time_ago')) {
-    /**
-     * Convert a timestamp to a human-readable "time ago" string.
-     */
     function time_ago(string $datetime): string
     {
         $diff = time() - strtotime($datetime);
-
         return match (true) {
             $diff < 60     => 'just now',
             $diff < 3600   => (int)($diff / 60) . ' minutes ago',
@@ -237,9 +220,6 @@ if (!function_exists('format_date')) {
 }
 
 if (!function_exists('star_rating')) {
-    /**
-     * Render Font Awesome star rating HTML.
-     */
     function star_rating(float $rating, int $max = 5): string
     {
         $html = '';
@@ -257,9 +237,6 @@ if (!function_exists('star_rating')) {
 }
 
 if (!function_exists('product_image')) {
-    /**
-     * Get product image URL with fallback, optimized to WebP.
-     */
     function product_image(?string $image, string $size = 'medium'): string
     {
         if ($image) {
@@ -273,9 +250,6 @@ if (!function_exists('product_image')) {
 }
 
 if (!function_exists('order_status_badge')) {
-    /**
-     * Get Bootstrap badge class for an order status.
-     */
     function order_status_badge(string $status): string
     {
         return match ($status) {
@@ -292,9 +266,6 @@ if (!function_exists('order_status_badge')) {
 }
 
 if (!function_exists('dd')) {
-    /**
-     * Dump and die — debugging only.
-     */
     function dd(mixed ...$vars): never
     {
         echo '<pre style="background:#0f0f23;color:#a8ff78;padding:20px;font-family:monospace;font-size:13px">';
@@ -327,17 +298,117 @@ if (!function_exists('generate_order_number')) {
     }
 }
 
-if (!function_exists('optimize_image')) {
+// -------------------------------------------------------
+// Translation / i18n Helpers
+// -------------------------------------------------------
+
+if (!function_exists('t')) {
+    function t(string $key, array $vars = []): string
+    {
+        return \App\Libraries\Lang::get($key, $vars);
+    }
+}
+
+if (!function_exists('locale')) {
+    function locale(): string
+    {
+        return \App\Libraries\Lang::getLocale();
+    }
+}
+
+if (!function_exists('is_rtl')) {
+    function is_rtl(): bool
+    {
+        return \App\Libraries\Lang::isRtl();
+    }
+}
+
+if (!function_exists('html_dir')) {
+    function html_dir(): string
+    {
+        return \App\Libraries\Lang::getDir();
+    }
+}
+
+if (!function_exists('translate_status')) {
+    function translate_status(string $status): string
+    {
+        $map = [
+            'pending'    => 'orders.pending',
+            'processing' => 'orders.processing',
+            'confirmed'  => 'orders.confirmed',
+            'shipped'    => 'orders.shipped',
+            'delivered'  => 'orders.delivered',
+            'cancelled'  => 'orders.cancelled',
+            'refunded'   => 'orders.refunded',
+        ];
+        return t($map[$status] ?? 'orders.' . $status, []);
+    }
+}
+
+if (!function_exists('category_label')) {
+    /** Category name in the visitor's language; falls back to the stored name. */
+    function category_label(?string $slug, ?string $name): string
+    {
+        $arabic = [
+            'office-furniture' => 'أثاث مكتبي', 'office-desks' => 'مكاتب', 'office-chairs' => 'كراسي مكتبية',
+            'filing-cabinets' => 'وحدات ملفات', 'bedroom' => 'غرف النوم', 'bedroom-sets' => 'أطقم غرف النوم',
+            'wardrobes' => 'دواليب', 'beds' => 'سراير', 'living-room' => 'غرفة المعيشة',
+            'sofas-sectionals' => 'كنب وركنات', 'coffee-tables' => 'ترابيزات قهوة', 'tv-units' => 'وحدات تلفزيون',
+            'kitchen' => 'المطابخ', 'kitchen-cabinets' => 'وحدات مطبخ', 'kitchen-islands' => 'جزر مطبخ',
+            'doors' => 'الأبواب', 'wood-materials' => 'خامات الأخشاب', 'mdf-boards' => 'ألواح MDF',
+            'plywood' => 'أبلكاش', 'solid-wood' => 'خشب طبيعي', 'custom-designs' => 'تصاميم خاصة',
+            'wood-accessories' => 'إكسسوارات خشبية',
+        ];
+        return locale() === 'ar' ? ($arabic[$slug] ?? (string) $name) : (string) $name;
+    }
+}
+
+if (!function_exists('product_dimensions')) {
     /**
-     * Convert PNG/JPEG/GIF to WebP on-the-fly, retaining the original file.
+     * Width, depth and height in cm from a stored size such as "120*60*72".
+     *
+     * @return array{0: string, 1: string, 2: string}|null
      */
+    function product_dimensions(?string $value): ?array
+    {
+        return preg_match('/^\D*(\d+(?:\.\d+)?)\s*[*x×]\s*(\d+(?:\.\d+)?)\s*[*x×]\s*(\d+(?:\.\d+)?)/iu', (string) $value, $m)
+            ? [$m[1], $m[2], $m[3]] : null;
+    }
+}
+
+if (!function_exists('payment_method_label')) {
+    /**
+     * Readable payment method for an order. Wallet transfers are stored on the
+     * order as "bank_transfer" (blank on older orders); the exact method is in payments.gateway.
+     */
+    function payment_method_label(array $order): string
+    {
+        $method = (string) ($order['payment_method'] ?? '');
+        if (($method === '' || $method === 'bank_transfer') && !empty($order['id'])) {
+            $row = \App\Core\Database::getInstance()->fetchOne(
+                'SELECT `gateway` FROM `payments` WHERE `order_id` = ? ORDER BY `id` DESC LIMIT 1',
+                [$order['id']]
+            );
+            $method = $row['gateway'] ?? $method;
+        }
+
+        return match ($method) {
+            'cash'          => t('checkout.cash_on_delivery'),
+            'vodafone_cash' => t('checkout.vodafone_cash'),
+            'instapay'      => t('checkout.instapay'),
+            ''              => '—',
+            default         => ucwords(str_replace('_', ' ', $method)),
+        };
+    }
+}
+
+if (!function_exists('optimize_image')) {
     function optimize_image(?string $relativePath): string
     {
         if (empty($relativePath)) {
             return '';
         }
-
-        // Standardize path separator to forward slash
         $relativePath = str_replace('\\', '/', $relativePath);
         $fullSrcPath = PUBLIC_PATH . '/' . ltrim($relativePath, '/');
         
@@ -354,17 +425,14 @@ if (!function_exists('optimize_image')) {
         $fileName = pathinfo($fullSrcPath, PATHINFO_FILENAME);
         $webpFullPath = $dirName . '/' . $fileName . '.webp';
         
-        // Construct relative WebP path
         $relDir = pathinfo($relativePath, PATHINFO_DIRNAME);
         $relDir = $relDir === '.' ? '' : $relDir;
         $webpRelativePath = ($relDir ? $relDir . '/' : '') . $fileName . '.webp';
 
-        // Check if WebP already exists
         if (file_exists($webpFullPath)) {
             return $webpRelativePath;
         }
 
-        // Convert
         try {
             $info = getimagesize($fullSrcPath);
             if (!$info) return $relativePath;

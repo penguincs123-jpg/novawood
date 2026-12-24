@@ -1,4 +1,16 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Deny direct access to internal folders
+    RewriteRule ^(app|database|storage|helpers|config|tests)(\/|$) - [F,L]
+
+    # Route all other requests to the public directory
     RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# كود حل مشكلة المربعات والأيقونات (CORS Policy)
+<IfModule mod_headers.c>
+    <FilesMatch "\.(ttf|ttc|otf|eot|woff|woff2|font.css|css)$">
+        Header set Access-Control-Allow-Origin "*"
+    </FilesMatch>
 </IfModule>
