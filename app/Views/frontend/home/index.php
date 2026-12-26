@@ -43,109 +43,35 @@ $rooms = [
 $counts = array_column($categories ?? [], 'product_count', 'slug');
 ?>
 
-<?php
-$hasHeroVideo = is_file(PUBLIC_PATH . '/videos/hero.mp4');
-$cinemaScenes = [
-    [
-        'src'   => asset('images/home/hero-scene-1.jpg'),
-        'label' => $ar ? 'مكاتب عصرية على مقاسك' : 'Modern made-to-measure desks',
-        'short' => $ar ? 'مكاتب عصرية' : 'Modern desks',
-    ],
-    [
-        'src'   => asset('images/home/hero-scene-2.jpg'),
-        'label' => $ar ? 'مكاتب تنفيذية ومكتبات' : 'Executive desks & studies',
-        'short' => $ar ? 'مكاتب تنفيذية' : 'Executive studies',
-    ],
-    [
-        'src'   => asset('images/home/hero-scene-3.jpg'),
-        'label' => $ar ? 'وحدات تلفزيون وتخزين' : 'TV consoles & custom storage',
-        'short' => $ar ? 'وحدات وتخزين' : 'Storage & TV units',
-    ],
-];
-?>
-<section class="nb-hero nb-hero-cinema" id="nbHero">
-    <div class="nb-cinema-stage" aria-hidden="true">
-        <?php if ($hasHeroVideo): ?>
-            <video class="nb-cinema-video" autoplay muted loop playsinline preload="metadata" poster="<?= e($cinemaScenes[0]['src']) ?>">
-                <source src="<?= asset('videos/hero.mp4') ?>" type="video/mp4">
-            </video>
-        <?php else: ?>
-            <?php foreach ($cinemaScenes as $idx => $scene): ?>
-                <div class="nb-cinema-slide nb-cinema-motion-<?= $idx + 1 ?><?= $idx === 0 ? ' is-active is-running' : '' ?>"
-                     style="background-image:url('<?= e($scene['src']) ?>')"></div>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </div>
-    <canvas class="nb-cinema-canvas" id="nbHeroCanvas" aria-hidden="true"></canvas>
-    <div class="nb-cinema-scrim" aria-hidden="true"></div>
-
-    <div class="container nb-hero-grid nb-hero-cinema-grid">
+<section class="nb-hero">
+    <div class="container nb-hero-grid">
         <div class="nb-hero-copy">
-            <span class="nb-hero-kicker nb-reveal nb-reveal-1">
-                <i class="nb-pulse-dot" aria-hidden="true"></i>
-                <?= $ar ? 'تصنيع مصري فاخر • تفصيل بالمقاس' : 'Crafted in Egypt • Made to measure' ?>
-            </span>
             <?php if ($slide): ?>
-                <h1 class="nb-reveal nb-reveal-2"><?= nl2br(e($slide['title'])) ?></h1>
-                <p class="nb-reveal nb-reveal-3"><?= e($slide['subtitle']) ?></p>
+                <h1><?= nl2br(e($slide['title'])) ?></h1>
+                <p><?= e($slide['subtitle']) ?></p>
             <?php else: ?>
-                <h1 class="nb-reveal nb-reveal-2"><?= $ar ? 'مكتبك، على مقاس مكانك.' : 'Your desk, cut to fit your space.' ?></h1>
-                <p class="nb-reveal nb-reveal-3"><?= $ar ? 'اختار من المكاتب الجاهزة، أو صمّم قطعتك بالـ 3D بالمقاس واللون اللي يناسب مساحتك ونصنعها لك في مصر.' : 'Pick a ready design, or customise your piece in 3D to your exact measurements and colours — built in Egypt.' ?></p>
+                <h1><?= $ar ? 'مكتبك، على مقاس مكانك.' : 'Your desk, cut to fit your space.' ?></h1>
+                <p><?= $ar ? 'اختار من المكاتب الجاهزة، أو ادّينا مقاسات مساحتك ونصنعلك القطعة عليها في مصر.' : 'Pick a ready design, or give us your measurements and we build the piece around them in Egypt.' ?></p>
             <?php endif; ?>
-            <div class="nb-actions nb-reveal nb-reveal-4">
-                <a class="nb-btn nb-btn-pencil nb-btn-sheen" href="<?= base_url('products') ?>"><?= $ar ? 'شوف المكاتب' : 'Shop desks' ?></a>
-                <a class="nb-btn nb-btn-glass" href="#custom"><?= $ar ? 'صمّم على مقاسك 3D' : 'Design in 3D' ?></a>
+            <div class="nb-actions">
+                <a class="nb-btn nb-btn-pencil" href="<?= base_url('products') ?>"><?= $ar ? 'شوف المكاتب' : 'Shop desks' ?></a>
+                <a class="nb-btn nb-btn-line" href="#custom"><?= $ar ? 'صمّم على مقاسك' : 'Plan your own size' ?></a>
             </div>
         </div>
-
         <?php if ($slide): ?>
-            <figure class="nb-hero-figure nb-hero-float nb-reveal nb-reveal-4">
-                <a class="nb-hero-photo nb-hero-glass-card" href="<?= e($slide['button_url'] ?: base_url('products')) ?>">
-                    <img src="<?= e($slide['src']) ?>" alt="<?= e($slide['title']) ?>" fetchpriority="high">
-                </a>
-            </figure>
+            <figure class="nb-hero-figure"><a class="nb-hero-photo" href="<?= e($slide['button_url'] ?: base_url('products')) ?>"><img src="<?= e($slide['src']) ?>" alt="<?= e($slide['title']) ?>" fetchpriority="high"></a></figure>
         <?php elseif ($lead): ?>
-            <figure class="nb-hero-figure nb-hero-float nb-reveal nb-reveal-4">
-                <a class="nb-hero-photo nb-hero-glass-card" href="<?= base_url('products/' . e($lead['slug'])) ?>">
+            <figure class="nb-hero-figure">
+                <a class="nb-hero-photo" href="<?= base_url('products/' . e($lead['slug'])) ?>">
                     <img src="<?= product_image($lead['thumbnail']) ?>" alt="<?= e($lead['name']) ?>" fetchpriority="high">
-                    <span class="nb-hero-tag">
-                        <strong><?= e($lead['name']) ?></strong>
-                        <span><?= currency((float) ($lead['sale_price'] ?: $lead['price'])) ?></span>
-                    </span>
+                    <span class="nb-hero-tag"><strong><?= e($lead['name']) ?></strong><span><?= currency((float) ($lead['sale_price'] ?: $lead['price'])) ?></span></span>
                 </a>
                 <?php if ($leadSize): ?>
-                    <span class="nb-dim nb-dim-light" title="<?= $ar ? 'العرض × العمق × الارتفاع' : 'Width × depth × height' ?>"><bdi dir="ltr"><?= implode(' × ', $leadSize) ?></bdi> <?= $ar ? 'سم' : 'cm' ?></span>
+                    <span class="nb-dim" title="<?= $ar ? 'العرض × العمق × الارتفاع' : 'Width × depth × height' ?>"><bdi dir="ltr"><?= implode(' × ', $leadSize) ?></bdi> <?= $ar ? 'سم' : 'cm' ?></span>
                 <?php endif; ?>
             </figure>
         <?php endif; ?>
     </div>
-
-    <?php if (!$hasHeroVideo): ?>
-    <div class="nb-cinema-bar">
-        <div class="container nb-cinema-bar-inner">
-            <div class="nb-reel-tabs" role="tablist" aria-label="<?= $ar ? 'مشاهد العرض' : 'Showcase scenes' ?>">
-                <?php foreach ($cinemaScenes as $idx => $scene): ?>
-                    <button type="button" class="nb-reel-tab<?= $idx === 0 ? ' is-active' : '' ?>" role="tab" aria-selected="<?= $idx === 0 ? 'true' : 'false' ?>">
-                        <span class="nb-reel-meta">
-                            <em class="nb-reel-num">0<?= $idx + 1 ?></em>
-                            <span><?= e($scene['short']) ?></span>
-                        </span>
-                        <span class="nb-reel-track"><i class="nb-reel-fill"></i></span>
-                    </button>
-                <?php endforeach; ?>
-            </div>
-            <div class="nb-reel-actions">
-                <button type="button" class="nb-reel-toggle" id="nbReelToggle" data-state="playing" aria-pressed="false" aria-label="<?= $ar ? 'إيقاف أو تشغيل الحركة' : 'Pause or play motion' ?>">
-                    <svg class="nb-icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-                    <svg class="nb-icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
-                </button>
-                <a class="nb-scroll-cue" href="#products" aria-label="<?= $ar ? 'تصفح المنتجات' : 'Scroll to products' ?>">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-                </a>
-            </div>
-        </div>
-    </div>
-    <?php endif; ?>
 </section>
 
 <section class="nb-facts" aria-label="<?= $ar ? 'مميزات الشراء' : 'Why buy here' ?>">
@@ -309,7 +235,6 @@ $cinemaScenes = [
     </div>
 </section>
 
-<script src="<?= asset('js/hero-motion.js') ?>?v=<?= filemtime(PUBLIC_PATH . '/js/hero-motion.js') ?>" defer></script>
 <script type="importmap">
 {
     "imports": {
