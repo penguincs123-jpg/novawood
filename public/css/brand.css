@@ -211,6 +211,8 @@ textarea.form-control { min-height: 110px; }
 .nb-num-input { width: 3.4rem; border: 0; background: transparent; color: var(--pencil); font-weight: 700; font-size: .95rem; text-align: center; font-variant-numeric: tabular-nums; padding: .1rem 0; outline: none; -moz-appearance: textfield; }
 .nb-num-input::-webkit-inner-spin-button, .nb-num-input::-webkit-outer-spin-button { opacity: .65; }
 .nb-num-unit { font-size: .78rem; font-weight: 600; color: #C9D6CF; flex-shrink: 0; }
+.nb-preview-col { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.nb-decor-note { margin: 0; font-size: .78rem; color: #C9D6CF; text-align: center; opacity: .9; }
 .nb-sheet { position: relative; background: radial-gradient(ellipse at 50% 38%, #F2F2EE 0%, #E5E7E2 62%, #D4D7D0 100%); border-radius: var(--radius-lg); padding: 1rem; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(11, 34, 51, .10), 0 18px 40px rgba(0, 0, 0, .20); }
 .nb-sheet.nb-sheet-3d { padding: 0; aspect-ratio: 560 / 460; min-height: 360px; cursor: grab; user-select: none; -webkit-user-select: none; }
 .nb-sheet.nb-sheet-3d:active { cursor: grabbing; }

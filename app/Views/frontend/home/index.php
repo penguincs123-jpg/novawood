@@ -164,7 +164,10 @@ $counts = array_column($categories ?? [], 'product_count', 'slug');
             </fieldset>
             <button class="nb-btn nb-btn-pencil" type="submit"><?= $ar ? 'ابعت المقاس على واتساب' : 'Send this size on WhatsApp' ?></button>
         </form>
-        <div class="nb-sheet nb-sheet-3d" id="nbStage"><svg id="nbDrawing" viewBox="0 0 560 440" role="img" aria-label="<?= $ar ? 'معاينة ثلاثية الأبعاد للقطعة بالمقاسات المختارة' : 'Interactive 3D preview at the chosen size' ?>"></svg></div>
+        <div class="nb-preview-col">
+            <div class="nb-sheet nb-sheet-3d" id="nbStage"><svg id="nbDrawing" viewBox="0 0 560 440" role="img" aria-label="<?= $ar ? 'معاينة ثلاثية الأبعاد للقطعة بالمقاسات المختارة' : 'Interactive 3D preview at the chosen size' ?>"></svg></div>
+            <p class="nb-decor-note"><?= $ar ? 'الديكور للتوضيح فقط' : 'Decor is for illustration only' ?></p>
+        </div>
     </div>
 </section>
 
