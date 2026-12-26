@@ -2,9 +2,9 @@
 
 <div class="container-fluid px-4 py-4">
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-            <h3 class="fw-bold text-dark">Products Directory</h3>
+            <h3 class="fw-bold text-dark mb-1">Products Directory</h3>
             <p class="text-muted small mb-0">Manage wood products catalog, update prices, and track status indicators.</p>
         </div>
         <div>
@@ -16,15 +16,15 @@
 
     <!-- Filters Row -->
     <div class="card border-0 shadow-sm p-3 mb-4 bg-white" style="border-radius: var(--radius-sm);">
-        <form method="GET" action="<?= base_url('admin/products') ?>" class="row g-3 align-items-center">
-            <div class="col-md-4">
+        <form method="GET" action="<?= base_url('admin/products') ?>" class="row g-2 g-md-3 align-items-center">
+            <div class="col-12 col-md-4">
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-search"></i></span>
                     <input type="text" name="q" class="form-control border-start-0" placeholder="Search by name, SKU..." value="<?= e($search) ?>">
                 </div>
             </div>
 
-            <div class="col-md-3">
+            <div class="col-12 col-md-4 col-lg-3">
                 <select name="category_id" class="form-select">
                     <option value="">All Categories</option>
                     <?php foreach ($categories as $cat): ?>
@@ -33,11 +33,11 @@
                 </select>
             </div>
 
-            <div class="col-md-2">
+            <div class="col-6 col-md-2">
                 <button type="submit" class="btn btn-secondary w-100"><i class="fas fa-filter me-1"></i> Filter</button>
             </div>
-            
-            <div class="col-md-2">
+
+            <div class="col-6 col-md-2">
                 <a href="<?= base_url('admin/products') ?>" class="btn btn-outline-secondary w-100">Clear</a>
             </div>
         </form>

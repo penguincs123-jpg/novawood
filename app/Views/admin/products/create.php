@@ -1,3 +1,4 @@
+<?php $enable_image_cropper = true; ?>
 <?php require VIEW_PATH . '/layouts/admin_header.php'; ?>
 
 <div class="container-fluid px-4 py-4">
@@ -102,10 +103,29 @@
                 <!-- Thumbnail Image upload -->
                 <div class="card border-0 shadow-sm p-4 bg-white mb-4" style="border-radius: var(--radius-sm);">
                     <h5 class="fw-bold text-primary mb-3">Product Thumbnail</h5>
-                    
-                    <div class="mb-3 text-center">
-                        <img id="image-preview" src="https://placehold.co/300x300?text=Upload+Image" class="img-fluid rounded mb-3 border" style="max-height: 200px; object-fit: cover;">
-                        <input type="file" name="thumbnail" id="thumbnail-input" class="form-control" accept="image/*" onchange="previewThumbnail(this)">
+
+                    <div class="mb-2 text-center">
+                        <div class="nw-thumb-preview-wrap">
+                            <img id="image-preview" src="https://placehold.co/300x300?text=Upload+Image" alt="Product preview">
+                        </div>
+                        <input
+                            type="file"
+                            name="thumbnail"
+                            id="thumbnail-input"
+                            class="form-control"
+                            accept="image/*"
+                            data-image-cropper
+                            data-crop-preview="#image-preview"
+                            data-crop-trigger="#btn-recrop-image"
+                            data-crop-status="#crop-status-badge"
+                            data-crop-aspect="1">
+                        <div class="d-grid mt-2">
+                            <button type="button" id="btn-recrop-image" class="btn btn-outline-success btn-sm d-none">
+                                <i class="fas fa-crop-alt me-1"></i> تعديل قص الصورة / Re-crop Image
+                            </button>
+                        </div>
+                        <span id="crop-status-badge" class="d-none" dir="rtl"></span>
+                        <div class="form-text mt-2" dir="rtl">عند اختيار صورة ستفتح نافذة القص تلقائياً لتظبيطها قبل النشر.</div>
                     </div>
                 </div>
 
@@ -185,17 +205,5 @@
         </div>
     </form>
 </div>
-
-<script>
-    function previewThumbnail(input) {
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('image-preview').src = e.target.result;
-            }
-            reader.readAsDataURL(input.files[0]);
-        }
-    }
-</script>
 
 <?php require VIEW_PATH . '/layouts/admin_footer.php'; ?>

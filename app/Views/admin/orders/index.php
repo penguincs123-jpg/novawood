@@ -10,8 +10,8 @@
 
     <!-- Filters -->
     <div class="card border-0 shadow-sm p-3 mb-4 bg-white" style="border-radius: var(--radius-sm);">
-        <form method="GET" action="<?= base_url('admin/orders') ?>" class="row g-3 align-items-center">
-            <div class="col-md-4">
+        <form method="GET" action="<?= base_url('admin/orders') ?>" class="row g-2 g-md-3 align-items-center">
+            <div class="col-12 col-md-4">
                 <select name="status" class="form-select">
                     <option value="">All Statuses</option>
                     <?php foreach (['pending','processing','shipped','delivered','cancelled','refunded'] as $s): ?>
@@ -19,10 +19,10 @@
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-2">
                 <button type="submit" class="btn btn-secondary w-100"><i class="fas fa-filter me-1"></i>Filter</button>
             </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-2">
                 <a href="<?= base_url('admin/orders') ?>" class="btn btn-outline-secondary w-100">Clear</a>
             </div>
         </form>

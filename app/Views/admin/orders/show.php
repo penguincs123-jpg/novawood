@@ -1,12 +1,12 @@
 <?php require VIEW_PATH . '/layouts/admin_header.php'; ?>
 
 <div class="container-fluid px-4 py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <a href="<?= base_url('admin/orders') ?>" class="text-decoration-none text-muted small"><i class="fas fa-arrow-left me-1"></i>Back to Orders</a>
-            <h3 class="fw-bold text-dark mt-1">Order #<?= e($order['order_number']) ?></h3>
+            <h3 class="fw-bold text-dark mt-1 mb-0">Order #<?= e($order['order_number']) ?></h3>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
             <span class="badge bg-<?= order_status_badge($order['status']) ?> text-white py-2 px-3 fs-6"><?= ucfirst($order['status']) ?></span>
             <a href="<?= base_url('admin/orders/' . $order['id'] . '/invoice') ?>" class="btn btn-outline-secondary">
                 <i class="fas fa-file-invoice me-1"></i>Invoice

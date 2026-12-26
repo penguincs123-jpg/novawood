@@ -8,101 +8,31 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
-    <!-- Custom Style Sheet -->
-    <style>
-        :root {
-            --primary-dark: #0b192c;
-            --accent-green: #4e6c50;
-            --light-bg: #f4f6f9;
-            --sidebar-width: 260px;
-        }
-        body {
-            background-color: var(--light-bg);
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-        }
-        #sidebar-wrapper {
-            width: var(--sidebar-width);
-            min-height: 100vh;
-            background-color: var(--primary-dark);
-            color: #ffffff;
-            position: fixed;
-            left: 0;
-            top: 0;
-            transition: all 0.3s;
-            z-index: 1000;
-        }
-        #page-content-wrapper {
-            margin-left: var(--sidebar-width);
-            width: calc(100% - var(--sidebar-width));
-            min-height: 100vh;
-            transition: all 0.3s;
-        }
-        .sidebar-heading {
-            padding: 20px 15px;
-            font-size: 1.2rem;
-            font-weight: 700;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .list-group-item-action {
-            color: rgba(255,255,255,0.8);
-            background-color: transparent;
-            border: none;
-            padding: 12px 20px;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            font-weight: 500;
-        }
-        .list-group-item-action:hover, .list-group-item-action.active {
-            background-color: rgba(255,255,255,0.1);
-            color: #ffffff;
-            border-left: 4px solid var(--accent-green);
-        }
-        .list-group-item-action i {
-            width: 24px;
-            margin-right: 10px;
-        }
-        .admin-navbar {
-            background-color: #ffffff;
-            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
-            padding: 15px 30px;
-        }
-        .btn-add-product-icon {
-            display: inline-flex;
-            align-items: center;
-            background-color: var(--accent-green);
-            color: #ffffff;
-            font-weight: 600;
-            border-radius: 8px;
-            padding: 8px 16px;
-            transition: all 0.2s;
-            text-decoration: none;
-        }
-        .btn-add-product-icon:hover {
-            background-color: #3b523c;
-            color: #ffffff;
-            transform: scale(1.03);
-        }
-        .stat-card {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
-            transition: all 0.3s;
-        }
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-        }
-    </style>
+    <?php if (!empty($enable_image_cropper)): ?>
+        <!-- Cropper.js CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet">
+    <?php endif; ?>
+    <!-- Admin Responsive Stylesheet -->
+    <link href="<?= asset('css/admin.css') ?>?v=<?= filemtime(PUBLIC_PATH . '/css/admin.css') ?>" rel="stylesheet">
+    <?php if (isset($extra_css)): ?>
+        <?= $extra_css ?>
+    <?php endif; ?>
 </head>
 <body>
 
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="adminSidebarBackdrop" class="admin-sidebar-backdrop" aria-hidden="true"></div>
+
     <!-- Sidebar -->
-    <div id="sidebar-wrapper">
-        <div class="sidebar-heading d-flex align-items-center">
-            <i class="fas fa-tree text-success me-2 fs-4"></i>
-            <span>NOVA WOOD</span>
+    <aside id="sidebar-wrapper" aria-label="Admin navigation">
+        <div class="sidebar-heading d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-tree text-success me-2 fs-4"></i>
+                <span>NOVA WOOD</span>
+            </div>
+            <button type="button" id="adminSidebarClose" class="sidebar-close-btn d-lg-none" aria-label="Close navigation menu">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
         <div class="list-group list-group-flush mt-3">
             <a href="<?= base_url('admin/dashboard') ?>" class="list-group-item-action <?= $currentUrl === '/admin/dashboard' ? 'active' : '' ?>">
@@ -176,27 +106,35 @@
                 <i class="fas fa-sign-out-alt"></i> Logout
             </a>
         </div>
-    </div>
+    </aside>
 
     <!-- Page Content -->
     <div id="page-content-wrapper">
         <!-- Top Navbar -->
-        <nav class="navbar navbar-expand-lg navbar-light admin-navbar">
+        <nav class="navbar navbar-light admin-navbar">
             <div class="container-fluid">
-                <h5 class="m-0 fw-bold">Admin Portal</h5>
-                
-                <div class="d-flex align-items-center ms-auto">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <button type="button" id="adminSidebarToggle" class="admin-menu-toggle d-lg-none" aria-label="Open navigation menu" aria-controls="sidebar-wrapper" aria-expanded="false">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h5 class="m-0 fw-bold admin-portal-title">Admin Portal</h5>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 gap-sm-3 ms-auto flex-shrink-0">
                     <!-- Quick Add Product Icon Button -->
-                    <a href="<?= base_url('admin/products/create') ?>" class="btn-add-product-icon me-3" title="Add Product">
-                        <i class="fas fa-plus-circle me-1"></i> Add Product
+                    <a href="<?= base_url('admin/products/create') ?>" class="btn-add-product-icon" title="Add Product">
+                        <i class="fas fa-plus-circle"></i>
+                        <span class="d-none d-sm-inline">Add Product</span>
+                        <span class="d-sm-none">Add</span>
                     </a>
-                    
+
                     <div class="dropdown">
                         <a class="nav-link dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" id="adminMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fas fa-user-circle fs-4 me-1 text-muted"></i>
-                            <span class="fw-bold small"><?= e($session->getUser()['first_name']) ?></span>
+                            <span class="fw-bold small d-none d-sm-inline"><?= e($session->getUser()['first_name']) ?></span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="adminMenu">
+                            <li class="dropdown-header d-sm-none fw-bold text-dark"><?= e($session->getUser()['first_name']) ?></li>
                             <li><a class="dropdown-item" href="/"><i class="fas fa-globe me-2"></i>Visit Store</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item text-danger" href="<?= base_url('admin/logout') ?>"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
@@ -207,17 +145,19 @@
         </nav>
 
         <!-- Session Message Banner -->
-        <div class="container-fluid mt-4 px-4">
-            <?php if ($session->hasFlash('success')): ?>
-                <div class="alert alert-success border-0 py-2.5 shadow-sm small alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle me-1"></i> <?= $session->getFlash('success') ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            <?php endif; ?>
-            <?php if ($session->hasFlash('error')): ?>
-                <div class="alert alert-danger border-0 py-2.5 shadow-sm small alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle me-1"></i> <?= $session->getFlash('error') ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            <?php endif; ?>
-        </div>
+        <?php if ($session->hasFlash('success') || $session->hasFlash('error')): ?>
+            <div class="container-fluid mt-3 px-4 admin-flash-wrap">
+                <?php if ($session->hasFlash('success')): ?>
+                    <div class="alert alert-success border-0 py-2.5 shadow-sm small alert-dismissible fade show mb-0" role="alert">
+                        <i class="fas fa-check-circle me-1"></i> <?= $session->getFlash('success') ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                <?php endif; ?>
+                <?php if ($session->hasFlash('error')): ?>
+                    <div class="alert alert-danger border-0 py-2.5 shadow-sm small alert-dismissible fade show mb-0" role="alert">
+                        <i class="fas fa-exclamation-circle me-1"></i> <?= $session->getFlash('error') ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
