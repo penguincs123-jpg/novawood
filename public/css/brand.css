@@ -66,7 +66,8 @@ html[dir] body,
 html[dir] body *:where(:not(i):not([class*="fa-"]):not(svg):not(svg *)) { font-family: var(--font-body) !important; }
 html[dir] body :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .nw-logo-text, .nb-head):not(i),
 html[dir] body :is(h1, h2, h3, h4, h5, h6, .nw-logo-text, .nb-head) *:not(i) { font-family: var(--font-head) !important; }
-body { background: var(--sheet); color: var(--ink); line-height: 1.7; overflow-x: clip; }
+html, body { overflow-x: clip !important; }
+body { background: var(--sheet); color: var(--ink); line-height: 1.7; }
 body.page-enter { animation: none; }
 h1, h2, h3, h4, h5, h6 { color: var(--ink); text-wrap: balance; letter-spacing: 0 !important; }
 .text-primary { color: var(--pine) !important; }
@@ -232,34 +233,36 @@ textarea.form-control { min-height: 110px; }
 .nb-3d-btn.is-active { background: var(--pencil); color: var(--ink); }
 .nb-3d-btn.nb-3d-icon { width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; }
 @media (max-width: 991.98px) {
+    .nb-planner-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+    }
     .nb-preview-col {
         order: -1;
         position: sticky;
         top: calc(var(--header-height) + 4px);
         z-index: 30;
         background: var(--pine);
-        padding-block: .35rem .45rem;
-        gap: .4rem;
+        padding-block: .3rem .4rem;
+        gap: .35rem;
         max-height: 45vh;
         max-height: 45dvh;
         box-shadow: 0 8px 18px rgba(7, 31, 53, .36);
     }
     .nb-sheet.nb-sheet-3d {
         aspect-ratio: auto;
-        height: clamp(170px, 29dvh, 245px);
-        min-height: 170px;
+        height: clamp(165px, 27dvh, 225px);
+        min-height: 165px;
         flex: 0 1 auto;
     }
     .nb-3d-bar {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        gap: .35rem;
-        padding-bottom: 1px;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .3rem;
     }
-    .nb-3d-bar::-webkit-scrollbar { display: none; }
-    .nb-3d-group { flex: 0 0 auto; padding: .16rem; }
-    .nb-3d-btn { font-size: .72rem; padding: .24rem .5rem; }
+    .nb-3d-group { flex: 0 0 auto; padding: .15rem; }
+    .nb-3d-btn { font-size: .71rem; padding: .22rem .48rem; }
     .nb-3d-btn.nb-3d-icon { width: 24px; height: 24px; font-size: .9rem; }
     .nb-dim-pill { font-size: .7rem; padding: .12rem .38rem; }
     .nb-3d-hint { top: .45rem; inset-inline-start: .45rem; font-size: .68rem; padding: .22rem .54rem; }
