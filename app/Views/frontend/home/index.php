@@ -105,10 +105,10 @@ $counts = array_column($categories ?? [], 'product_count', 'slug');
 <section class="nb-section nb-planner" id="custom">
     <div class="container">
         <h2 class="nb-h2"><?= $ar ? 'ارسم قطعتك بالمقاس' : 'Draw your piece to size' ?></h2>
-        <p class="nb-planner-intro"><?= $ar ? 'حرّك المقاسات وشوف الشكل بيتغير، وابعتها لنا على واتساب نرد عليك بالسعر.' : 'Move the sizes, watch the drawing change, then send it on WhatsApp for a price.' ?></p>
+        <p class="nb-planner-intro"><?= $ar ? 'حرّك المقاسات ولفّ القطعة 360° لتشوف شكلها الحقيقي، وابعتها لنا على واتساب نرد عليك بالسعر.' : 'Adjust the sizes, rotate the 3D model 360° to inspect every angle, then send it on WhatsApp for a price.' ?></p>
     </div>
     <div class="container nb-planner-grid">
-        <form id="nbPlanner" data-wa="<?= e($waDigits) ?>">
+        <form id="nbPlanner" data-wa="<?= e($waDigits) ?>" data-textures="<?= e(asset('images/textures')) ?>">
             <fieldset>
                 <legend><?= $ar ? 'القطعة' : 'Piece' ?></legend>
                 <div class="nb-chips">
@@ -124,16 +124,40 @@ $counts = array_column($categories ?? [], 'product_count', 'slug');
                 <?php endforeach; ?>
             </fieldset>
             <fieldset>
-                <legend><?= $ar ? 'اللون المبدئي' : 'Colour to start from' ?></legend>
+                <div class="nb-legend-row">
+                    <legend><?= $ar ? 'اللون المبدئي' : 'Base colour' ?></legend>
+                    <label class="nb-mix-toggle">
+                        <input type="checkbox" name="custom_parts" id="nbMixToggle">
+                        <span><?= $ar ? 'تخصيص ألوان القطع' : 'Customise part colours' ?></span>
+                    </label>
+                </div>
                 <div class="nb-chips">
-                    <?php foreach (['#F7F6F2' => ['أبيض', 'White'], '#D6AE78' => ['خشبي فاتح', 'Light wood'], '#7A4E2D' => ['بني غامق', 'Dark brown'], '#8B918E' => ['رمادي', 'Grey']] as $hex => $n): ?>
+                    <?php foreach ([
+                        '#F7F6F2' => ['أبيض', 'White'],
+                        '#D6AE78' => ['خشبي فاتح', 'Light wood'],
+                        '#7A4E2D' => ['بني غامق', 'Dark brown'],
+                        '#8B918E' => ['رمادي', 'Grey'],
+                        '#232629' => ['أسود مطفي', 'Matte black'],
+                        '#D8CFC2' => ['بيج كشمير', 'Cashmere'],
+                    ] as $hex => $n): ?>
                         <label><input type="radio" name="colour" value="<?= $hex ?>" data-name="<?= $ar ? $n[0] : $n[1] ?>" <?= $hex === '#D6AE78' ? 'checked' : '' ?>><span><i class="nb-swatch" style="background:<?= $hex ?>"></i><?= $ar ? $n[0] : $n[1] ?></span></label>
                     <?php endforeach; ?>
+                </div>
+                <div class="nb-mix-panel" id="nbMixPanel" hidden>
+                    <div class="nb-mix-head">
+                        <p class="nb-mix-label"><?= $ar ? 'اختار الجزء (أو اضغط عليه مباشرة في المجسم)' : 'Pick a part (or click it directly on the 3D model)' ?></p>
+                        <button type="button" class="nb-reset-parts" id="nbResetParts"><?= $ar ? 'توحيد الكل' : 'Reset all' ?></button>
+                    </div>
+                    <div class="nb-part-chips" id="nbPartChips"></div>
+                    <div class="nb-part-active-row">
+                        <span class="nb-part-active-name" id="nbActivePartLabel"></span>
+                    </div>
+                    <div class="nb-chips nb-part-palette" id="nbPartPalette"></div>
                 </div>
             </fieldset>
             <button class="nb-btn nb-btn-pencil" type="submit"><?= $ar ? 'ابعت المقاس على واتساب' : 'Send this size on WhatsApp' ?></button>
         </form>
-        <div class="nb-sheet"><svg id="nbDrawing" viewBox="0 0 560 440" role="img" aria-label="<?= $ar ? 'رسم تقريبي للقطعة بالمقاسات المختارة' : 'Approximate drawing at the chosen size' ?>"></svg></div>
+        <div class="nb-sheet nb-sheet-3d" id="nbStage"><svg id="nbDrawing" viewBox="0 0 560 440" role="img" aria-label="<?= $ar ? 'معاينة ثلاثية الأبعاد للقطعة بالمقاسات المختارة' : 'Interactive 3D preview at the chosen size' ?>"></svg></div>
     </div>
 </section>
 
@@ -211,5 +235,13 @@ $counts = array_column($categories ?? [], 'product_count', 'slug');
     </div>
 </section>
 
-<script src="<?= asset('js/planner.js') ?>?v=<?= filemtime(PUBLIC_PATH . '/js/planner.js') ?>" defer></script>
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+}
+</script>
+<script type="module" src="<?= asset('js/planner.js') ?>?v=<?= filemtime(PUBLIC_PATH . '/js/planner.js') ?>"></script>
 <?php require VIEW_PATH . '/layouts/footer.php'; ?>
