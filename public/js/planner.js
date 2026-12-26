@@ -1472,15 +1472,13 @@
                 g.add(rest);
             });
 
-            // Position naturally relative to each furniture type
+            // Position naturally relative to each furniture type without obstructing drawers or side shelves
             let cx, cz, ry;
             if (kind === 'desk' || kind === 'shelf') {
-                // Slightly angled in front of knee-space opening (left of right drawer pedestal)
-                const dw = Math.min(0.42, Math.max(0.32, W * 0.30));
-                const leftOffset = kind === 'desk' && W >= 1.10 ? Math.min(0.24, Math.max(0.18, W * 0.17)) : 0.03;
-                cx = (-W / 2 + leftOffset + (W / 2 - dw)) / 2;
-                cz = D / 2 + 0.25;
-                ry = Math.PI - 0.24; // facing desk, angled naturally
+                // Placed cleanly to the left-front beside the desk knee space so all 3 drawers & side shelves stay clearly visible
+                cx = -W / 2 - 0.36;
+                cz = D / 2 + 0.04;
+                ry = 0.42;
             } else {
                 cx = -W / 2 - 0.42;
                 cz = 0.08;
