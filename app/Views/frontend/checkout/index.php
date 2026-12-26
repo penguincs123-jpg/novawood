@@ -86,7 +86,7 @@
                     <div class="form-check mb-3 p-3 border rounded d-flex align-items-center gap-3">
                         <input class="form-check-input ms-0" type="radio" name="payment_method" id="pay-vodafone" value="vodafone_cash">
                         <label class="form-check-label fw-bold text-dark mb-0" for="pay-vodafone">
-                            <i class="fas fa-mobile-alt text-danger me-2 fs-5"></i> <?= t('checkout.vodafone_cash') ?> <span class="text-muted small">- 01044105968</span>
+                            <i class="fas fa-mobile-alt text-danger me-2 fs-5"></i> <?= t('checkout.vodafone_cash') ?> <span class="text-muted small">- 01099044970</span>
                         </label>
                     </div>
 
@@ -103,9 +103,9 @@
                         <input type="file" name="payment_receipt" id="payment_receipt" class="form-control" accept="image/*">
                         <small class="text-muted d-block mt-1">
                             <?php if (locale() === 'ar'): ?>
-                                حوّل إجمالي المبلغ على فودافون كاش <strong dir="ltr">01044105968</strong> أو إنستاباي، وبعدها ارفع صورة إيصال التحويل (بحد أقصى 2 ميجا).
+                                حوّل إجمالي المبلغ على فودافون كاش <strong dir="ltr">01099044970</strong> أو إنستاباي، وبعدها ارفع صورة إيصال التحويل (بحد أقصى 2 ميجا).
                             <?php else: ?>
-                                Transfer the grand total to Vodafone Cash <strong>01044105968</strong> or InstaPay, then upload the receipt screenshot (2 MB maximum).
+                                Transfer the grand total to Vodafone Cash <strong>01099044970</strong> or InstaPay, then upload the receipt screenshot (2 MB maximum).
                             <?php endif; ?>
                         </small>
                     </div>
