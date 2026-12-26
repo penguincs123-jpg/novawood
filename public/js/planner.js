@@ -96,11 +96,19 @@
         return ['w', 'd', 'h'].map(k => clampDim(kind, k, form.elements[k].value));
     }
 
-    function syncDimReadouts() {
+    function getNumInput(key) {
+        return form.querySelector(`input[data-dim="${key}"]`);
+    }
+
+    function syncDimReadouts(skipKey = null) {
         const kind = checked('piece').value;
         ['w', 'd', 'h'].forEach(k => {
             const rangeEl = form.elements[k];
             const val = clampDim(kind, k, rangeEl.value);
+            const numEl = getNumInput(k);
+            if (numEl && skipKey !== k) {
+                numEl.value = String(val);
+            }
             const out = rangeEl.nextElementSibling;
             if (out && out.tagName === 'OUTPUT') {
                 out.textContent = val + ' ' + cm;
@@ -114,7 +122,15 @@
         for (const k of ['w', 'd', 'h']) {
             const i = form.elements[k];
             [i.min, i.max] = l[k];
+            i.step = '1';
             i.value = l[k][2];
+            const numEl = getNumInput(k);
+            if (numEl) {
+                numEl.min = String(l[k][0]);
+                numEl.max = String(l[k][1]);
+                numEl.step = '1';
+                numEl.value = String(l[k][2]);
+            }
         }
         syncDimReadouts();
     }
@@ -299,13 +315,38 @@
     }
 
     form.addEventListener('input', e => {
-        if (e.target.name === 'piece') {
+        const t = e.target;
+        if (t.name === 'piece') {
             applyLimits();
             updatePreview(true);
-        } else if (e.target.name === 'custom_parts') {
+        } else if (t.name === 'custom_parts') {
             if (!mixToggle.checked) partColors = {};
             updatePreview(false);
+        } else if (t.dataset && t.dataset.dim) {
+            const key = t.dataset.dim;
+            const kind = checked('piece').value;
+            const raw = t.value.trim();
+            if (raw === '') return;
+            const parsed = Number(raw);
+            if (!Number.isFinite(parsed)) return;
+            const clamped = clampDim(kind, key, parsed);
+            form.elements[key].value = String(clamped);
+            syncDimReadouts(key);
+            if (threeEngine) threeEngine.rebuild(false);
+            else drawSvgFallback();
         } else {
+            updatePreview(false);
+        }
+    });
+
+    form.addEventListener('change', e => {
+        const t = e.target;
+        if (t.dataset && t.dataset.dim) {
+            const key = t.dataset.dim;
+            const kind = checked('piece').value;
+            const clamped = clampDim(kind, key, t.value);
+            t.value = String(clamped);
+            form.elements[key].value = String(clamped);
             updatePreview(false);
         }
     });

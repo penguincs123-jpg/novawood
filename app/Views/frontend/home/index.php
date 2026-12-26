@@ -120,7 +120,14 @@ $counts = array_column($categories ?? [], 'product_count', 'slug');
             <fieldset>
                 <legend><?= $ar ? 'المقاس بالسنتيمتر' : 'Size in centimetres' ?></legend>
                 <?php foreach (['w' => ['العرض', 'Width'], 'd' => ['العمق', 'Depth'], 'h' => ['الارتفاع', 'Height']] as $k => $n): ?>
-                    <div class="nb-range"><label for="nb-<?= $k ?>"><?= $ar ? $n[0] : $n[1] ?></label><input type="range" id="nb-<?= $k ?>" name="<?= $k ?>" step="5"><output for="nb-<?= $k ?>"></output></div>
+                    <div class="nb-range">
+                        <label for="nb-<?= $k ?>"><?= $ar ? $n[0] : $n[1] ?></label>
+                        <input type="range" id="nb-<?= $k ?>" name="<?= $k ?>" step="1">
+                        <div class="nb-num-wrap">
+                            <input type="number" class="nb-num-input" id="nb-<?= $k ?>-num" data-dim="<?= $k ?>" step="1" inputmode="numeric" aria-label="<?= $ar ? $n[0] . ' بالسنتيمتر' : $n[1] . ' in cm' ?>">
+                            <span class="nb-num-unit"><?= $ar ? 'سم' : 'cm' ?></span>
+                        </div>
+                    </div>
                 <?php endforeach; ?>
             </fieldset>
             <fieldset>
