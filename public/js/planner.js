@@ -1760,7 +1760,13 @@
         utilGroup.appendChild(zoomInBtn);
 
         toolbar.appendChild(utilGroup);
-        stage.appendChild(toolbar);
+        const toolbarMount = document.getElementById('nbStageBar');
+        if (toolbarMount) {
+            toolbarMount.innerHTML = '';
+            toolbarMount.appendChild(toolbar);
+        } else {
+            stage.appendChild(toolbar);
+        }
 
         // Selection Highlight + Raycast
         const highlightGroup = new THREE.Group();

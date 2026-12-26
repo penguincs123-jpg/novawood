@@ -166,6 +166,7 @@ $counts = array_column($categories ?? [], 'product_count', 'slug');
         </form>
         <div class="nb-preview-col">
             <div class="nb-sheet nb-sheet-3d" id="nbStage"><svg id="nbDrawing" viewBox="0 0 560 440" role="img" aria-label="<?= $ar ? 'معاينة ثلاثية الأبعاد للقطعة بالمقاسات المختارة' : 'Interactive 3D preview at the chosen size' ?>"></svg></div>
+            <div class="nb-stage-toolbar" id="nbStageBar"></div>
             <p class="nb-decor-note"><?= $ar ? 'الديكور للتوضيح فقط' : 'Decor is for illustration only' ?></p>
         </div>
     </div>
