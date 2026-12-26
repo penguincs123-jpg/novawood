@@ -439,7 +439,7 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.04;
+        renderer.toneMappingExposure = 1.00;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.domElement.className = 'nb-canvas';
@@ -493,11 +493,11 @@
                 envScene.add(mesh);
             };
 
-            addEmitter(0xfff9f0, 2.8, 7, 5, [5.5, 3.2, 4.5], [0, -Math.PI * 0.36, 0]);
-            addEmitter(0xffffff, 2.2, 8, 2.4, [0, 5.8, 0.8], [Math.PI / 2, 0, 0]);
-            addEmitter(0xdbe8f8, 1.5, 6, 4.5, [-6.0, 2.8, 2.5], [0, Math.PI * 0.42, 0]);
-            addEmitter(0xfff4e4, 1.4, 7, 2.2, [0, 3.4, -5.8], [0, 0, 0]);
-            addEmitter(0xcac4ba, 0.75, 16, 16, [0, -2.5, 0], [-Math.PI / 2, 0, 0]);
+            addEmitter(0xfff9f0, 2.5, 7, 5, [5.5, 3.2, 4.5], [0, -Math.PI * 0.36, 0]);
+            addEmitter(0xffffff, 2.1, 8, 2.4, [0, 5.8, 0.8], [Math.PI / 2, 0, 0]);
+            addEmitter(0xd7e6fa, 1.7, 6, 4.5, [-6.0, 2.8, 2.5], [0, Math.PI * 0.42, 0]);
+            addEmitter(0xfff4e4, 1.8, 7.5, 2.6, [0.5, 3.2, -5.6], [0, 0, 0]);
+            addEmitter(0xcac4ba, 0.72, 16, 16, [0, -2.5, 0], [-Math.PI / 2, 0, 0]);
 
             const pmrem = new THREE.PMREMGenerator(renderer);
             pmrem.compileEquirectangularShader();
@@ -507,7 +507,7 @@
         }
 
         scene.environment = createArchitecturalEnvMap();
-        if ('environmentIntensity' in scene) scene.environmentIntensity = 0.82;
+        if ('environmentIntensity' in scene) scene.environmentIntensity = 0.78;
 
         const camera = new THREE.PerspectiveCamera(32, 560 / 460, 0.05, 40);
         const controls = new OrbitControls(camera, renderer.domElement);
@@ -521,10 +521,11 @@
 
         controls.addEventListener('change', () => requestRender());
 
-        const hemiLight = new THREE.HemisphereLight(0xfcfaf6, 0xd4cdc2, 0.56);
+        // Balanced daylight studio lighting: preserves highlight detail on Pure White & edge sheen on Matte Black
+        const hemiLight = new THREE.HemisphereLight(0xfaf8f4, 0xcbc4b8, 0.50);
         scene.add(hemiLight);
 
-        const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.85);
+        const keyLight = new THREE.DirectionalLight(0xfff5e8, 1.62);
         keyLight.position.set(2.3, 3.9, 2.7);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(shadowRes, shadowRes);
@@ -535,11 +536,11 @@
         keyLight.shadow.radius = isMobile ? 2.6 : 3.6;
         scene.add(keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xe4eef9, 0.55);
+        const fillLight = new THREE.DirectionalLight(0xdce8f8, 0.62);
         fillLight.position.set(-3.2, 2.4, 2.2);
         scene.add(fillLight);
 
-        const rimLight = new THREE.DirectionalLight(0xfff9f0, 0.42);
+        const rimLight = new THREE.DirectionalLight(0xfff8ee, 0.58);
         rimLight.position.set(-0.8, 2.9, -3.4);
         scene.add(rimLight);
 
@@ -680,6 +681,9 @@
         const propsGroup = new THREE.Group();
         scene.add(propsGroup);
 
+        const chairGroup = new THREE.Group();
+        scene.add(chairGroup);
+
         const dimGroup = new THREE.Group();
         scene.add(dimGroup);
 
@@ -737,30 +741,49 @@
             return { nCanvas, rCanvas };
         }
 
+        // Subtle micro-eggshell roughness texture for solid melamine (keeps White & Matte Black tactile, never flat)
+        function createMicroMelamineRoughness(baseRoughness) {
+            const sz = 128;
+            const cv = document.createElement('canvas');
+            cv.width = cv.height = sz;
+            const cx = cv.getContext('2d');
+            const img = cx.createImageData(sz, sz);
+            let s = 9187;
+            for (let i = 0; i < sz * sz; i++) {
+                s = (s * 1664525 + 1013904223) >>> 0;
+                const n = ((s >>> 16) / 65536 - 0.5) * 0.07;
+                const v = Math.round(Math.min(255, Math.max(0, (baseRoughness + n) * 255)));
+                img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+                img.data[i * 4 + 3] = 255;
+            }
+            cx.putImageData(img, 0, 0);
+            const t = new THREE.CanvasTexture(cv);
+            t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            t.repeat.set(3, 3);
+            return t;
+        }
+
         const chromeHandleMat = new THREE.MeshPhysicalMaterial({ color: 0xe6eaef, roughness: 0.16, metalness: 0.94, clearcoat: 0.35 });
-        const blackMetalMat = new THREE.MeshPhysicalMaterial({ color: 0x1b1e22, roughness: 0.34, metalness: 0.76, clearcoat: 0.15 });
-        const darkRecessMat = new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.92, metalness: 0.02 });
+        const hingeSteelMat = new THREE.MeshStandardMaterial({ color: 0xaab2ba, roughness: 0.28, metalness: 0.88 });
+        const blackMetalMat = new THREE.MeshPhysicalMaterial({ color: 0x202429, roughness: 0.34, metalness: 0.72, clearcoat: 0.18 });
+        const darkRecessMat = new THREE.MeshStandardMaterial({ color: 0x111316, roughness: 0.92, metalness: 0.02 });
         const glideMat = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.65, metalness: 0.15 });
 
         const FINISH_SPECS = {
-            '#D6AE78': { textureFile: 'oak-melamine.jpg',    fallbackColor: 0xcab08d, tint: 0xffffff, roughness: 0.42, clearcoat: 0.36, clearcoatRoughness: 0.24, normalScale: 0.28 },
-            '#7A4E2D': { textureFile: 'walnut-melamine.jpg', fallbackColor: 0x5c361e, tint: 0xfff5ec, roughness: 0.35, clearcoat: 0.48, clearcoatRoughness: 0.20, normalScale: 0.32 },
-            '#F7F6F2': { textureFile: null,                  fallbackColor: 0xf7f8f9, tint: 0xf7f8f9, roughness: 0.28, clearcoat: 0.52, clearcoatRoughness: 0.18, normalScale: 0.0 },
-            '#8B918E': { textureFile: null,                  fallbackColor: 0x868c89, tint: 0x868c89, roughness: 0.36, clearcoat: 0.34, clearcoatRoughness: 0.26, normalScale: 0.0 },
-            '#232629': { textureFile: null,                  fallbackColor: 0x222528, tint: 0x222528, roughness: 0.34, clearcoat: 0.32, clearcoatRoughness: 0.28, normalScale: 0.0 },
-            '#D8CFC2': { textureFile: null,                  fallbackColor: 0xd9d0c3, tint: 0xd9d0c3, roughness: 0.32, clearcoat: 0.42, clearcoatRoughness: 0.22, normalScale: 0.0 }
+            '#D6AE78': { textureFile: 'oak-melamine.jpg',    fallbackColor: 0xcab08d, tint: 0xffffff, roughness: 0.42, clearcoat: 0.36, clearcoatRoughness: 0.24, normalScale: 0.28, edgeHex: 0xb99d7a },
+            '#7A4E2D': { textureFile: 'walnut-melamine.jpg', fallbackColor: 0x5c361e, tint: 0xfff5ec, roughness: 0.35, clearcoat: 0.48, clearcoatRoughness: 0.20, normalScale: 0.32, edgeHex: 0x452816 },
+            '#F7F6F2': { textureFile: null,                  fallbackColor: 0xefefea, tint: 0xefefea, roughness: 0.36, clearcoat: 0.38, clearcoatRoughness: 0.22, normalScale: 0.0,  edgeHex: 0xdadbd5 },
+            '#8B918E': { textureFile: null,                  fallbackColor: 0x858b88, tint: 0x858b88, roughness: 0.38, clearcoat: 0.34, clearcoatRoughness: 0.26, normalScale: 0.0,  edgeHex: 0x6f7572 },
+            '#232629': { textureFile: null,                  fallbackColor: 0x282c31, tint: 0x282c31, roughness: 0.44, clearcoat: 0.34, clearcoatRoughness: 0.30, normalScale: 0.0,  edgeHex: 0x3b4047 },
+            '#D8CFC2': { textureFile: null,                  fallbackColor: 0xd7cec0, tint: 0xd7cec0, roughness: 0.34, clearcoat: 0.40, clearcoatRoughness: 0.22, normalScale: 0.0,  edgeHex: 0xc2b8a9 }
         };
 
         const materialCache = new Map();
 
-        function configureTex(tex, isColor, rotated) {
+        function configureTex(tex, isColor) {
             tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
             tex.anisotropy = maxAniso;
             if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
-            if (rotated) {
-                tex.center.set(0.5, 0.5);
-                tex.rotation = Math.PI / 2;
-            }
             tex.needsUpdate = true;
             return tex;
         }
@@ -769,60 +792,58 @@
             if (materialCache.has(hex)) return materialCache.get(hex);
 
             const spec = FINISH_SPECS[hex] || FINISH_SPECS['#D6AE78'];
-            let horiz, vert, back;
+            let main, back;
+            const edgeLine = new THREE.LineBasicMaterial({
+                color: spec.edgeHex,
+                transparent: true,
+                opacity: hex === '#F7F6F2' ? 0.52 : (hex === '#232629' ? 0.48 : 0.28)
+            });
 
             if (spec.textureFile) {
                 const url = `${texBase}/${spec.textureFile}`;
-                horiz = new THREE.MeshPhysicalMaterial({
+                main = new THREE.MeshPhysicalMaterial({
                     color: spec.tint, roughness: spec.roughness, metalness: 0.0,
                     clearcoat: spec.clearcoat, clearcoatRoughness: spec.clearcoatRoughness,
-                    reflectivity: 0.60, normalScale: new THREE.Vector2(spec.normalScale, spec.normalScale)
-                });
-                vert = new THREE.MeshPhysicalMaterial({
-                    color: spec.tint, roughness: spec.roughness, metalness: 0.0,
-                    clearcoat: spec.clearcoat, clearcoatRoughness: spec.clearcoatRoughness,
-                    reflectivity: 0.60, normalScale: new THREE.Vector2(spec.normalScale, spec.normalScale)
+                    reflectivity: 0.58, normalScale: new THREE.Vector2(spec.normalScale, spec.normalScale)
                 });
                 back = new THREE.MeshPhysicalMaterial({
-                    color: new THREE.Color(spec.tint).multiplyScalar(0.94),
-                    roughness: Math.min(0.75, spec.roughness + 0.18), metalness: 0.0,
-                    clearcoat: spec.clearcoat * 0.45, clearcoatRoughness: 0.36
+                    color: new THREE.Color(spec.tint).multiplyScalar(0.93),
+                    roughness: Math.min(0.76, spec.roughness + 0.18), metalness: 0.0,
+                    clearcoat: spec.clearcoat * 0.42, clearcoatRoughness: 0.36
                 });
 
                 texLoader.load(url, loaded => {
                     const img = loaded.image;
-                    const { nCanvas, rCanvas } = deriveNormalAndRoughness(img, spec.roughness, 1.8);
+                    const { nCanvas, rCanvas } = deriveNormalAndRoughness(img, spec.roughness, 1.85);
+                    main.map = configureTex(new THREE.Texture(img), true);
+                    main.normalMap = configureTex(new THREE.CanvasTexture(nCanvas), false);
+                    main.roughnessMap = configureTex(new THREE.CanvasTexture(rCanvas), false);
+                    main.roughness = 1.0;
+                    main.needsUpdate = true;
 
-                    horiz.map = configureTex(new THREE.Texture(img), true, false);
-                    horiz.normalMap = configureTex(new THREE.CanvasTexture(nCanvas), false, false);
-                    horiz.roughnessMap = configureTex(new THREE.CanvasTexture(rCanvas), false, false);
-                    horiz.roughness = 1.0;
-                    horiz.needsUpdate = true;
-
-                    vert.map = configureTex(new THREE.Texture(img), true, true);
-                    vert.normalMap = configureTex(new THREE.CanvasTexture(nCanvas), false, true);
-                    vert.roughnessMap = configureTex(new THREE.CanvasTexture(rCanvas), false, true);
-                    vert.roughness = 1.0;
-                    vert.needsUpdate = true;
-
-                    back.map = horiz.map;
+                    back.map = main.map;
                     back.needsUpdate = true;
                     requestRender();
                 });
             } else {
-                horiz = new THREE.MeshPhysicalMaterial({
-                    color: spec.fallbackColor, roughness: spec.roughness, metalness: 0.0,
-                    clearcoat: spec.clearcoat, clearcoatRoughness: spec.clearcoatRoughness, reflectivity: 0.66
+                const microRough = createMicroMelamineRoughness(spec.roughness);
+                main = new THREE.MeshPhysicalMaterial({
+                    color: spec.fallbackColor,
+                    roughnessMap: microRough,
+                    roughness: 1.0,
+                    metalness: 0.0,
+                    clearcoat: spec.clearcoat,
+                    clearcoatRoughness: spec.clearcoatRoughness,
+                    reflectivity: 0.62
                 });
-                vert = horiz;
                 back = new THREE.MeshPhysicalMaterial({
-                    color: new THREE.Color(spec.fallbackColor).multiplyScalar(0.96),
-                    roughness: Math.min(0.65, spec.roughness + 0.14), metalness: 0.0,
-                    clearcoat: spec.clearcoat * 0.55, clearcoatRoughness: 0.30
+                    color: new THREE.Color(spec.fallbackColor).multiplyScalar(0.94),
+                    roughness: Math.min(0.68, spec.roughness + 0.14), metalness: 0.0,
+                    clearcoat: spec.clearcoat * 0.50, clearcoatRoughness: 0.32
                 });
             }
 
-            const base = { horiz, vert, back };
+            const base = { horiz: main, vert: main, back, edgeLine };
             materialCache.set(hex, base);
             return base;
         }
@@ -830,31 +851,39 @@
         function resolvePartMat(primaryHex, partId, groupId, orient = 'horiz') {
             const hex = resolvePartHex(primaryHex, partId, groupId);
             const base = getBaseFinish(hex);
-            if (orient === 'vert') return base.vert;
             if (orient === 'back') return base.back;
             return base.horiz;
+        }
+
+        function resolveEdgeMat(primaryHex, partId, groupId) {
+            const hex = resolvePartHex(primaryHex, partId, groupId);
+            return getBaseFinish(hex).edgeLine;
         }
 
         function getMaterials(primaryHex) {
             return {
                 primaryHex,
                 mat: (partId, groupId, orient = 'horiz') => resolvePartMat(primaryHex, partId, groupId, orient),
+                edge: (partId, groupId) => resolveEdgeMat(primaryHex, partId, groupId),
                 hexOf: (partId, groupId) => resolvePartHex(primaryHex, partId, groupId),
                 handle: chromeHandleMat,
+                hinge: hingeSteelMat,
                 metal: blackMetalMat,
                 darkGap: darkRecessMat,
                 glide: glideMat
             };
         }
 
-        // Geometry & Carpentry Helpers
+        // Geometry & Carpentry Helpers (18mm melamine panels with directional world-scale UVs & visible PVC edge banding)
         const T = 0.018;
         const T_TOP = 0.022;
         const T_BCK = 0.006;
-        const BEVEL = 0.0012;
+        const BEVEL = 0.0014;
         let boardIndex = 0;
 
-        function applyWorldScaleUVs(geo, offsetSeed) {
+        // Projects UVs at exact real-world meter scale (1 repeat = 1.05m) aligned to each panel's grain direction
+        // ('horiz' = along width X; 'vert' = vertically along height Y; edge faces follow edge length)
+        function applyWorldScaleUVs(geo, grainOrient, offsetSeed) {
             const pos = geo.attributes.position;
             const norm = geo.attributes.normal;
             const uv = geo.attributes.uv;
@@ -871,19 +900,25 @@
                 const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
 
                 let u, v;
-                if (ny >= nx && ny >= nz) { u = px / scale + ox; v = pz / scale + oy; }
-                else if (nx >= ny && nx >= nz) { u = pz / scale + ox; v = py / scale + oy; }
-                else { u = px / scale + ox; v = py / scale + oy; }
+                if (grainOrient === 'vert') {
+                    if (nx >= ny && nx >= nz) { u = py / scale + ox; v = pz / scale + oy; }
+                    else if (nz >= nx && nz >= ny) { u = py / scale + ox; v = px / scale + oy; }
+                    else { u = pz / scale + ox; v = px / scale + oy; }
+                } else {
+                    if (ny >= nx && ny >= nz) { u = px / scale + ox; v = pz / scale + oy; }
+                    else if (nz >= nx && nz >= ny) { u = px / scale + ox; v = py / scale + oy; }
+                    else { u = pz / scale + ox; v = py / scale + oy; }
+                }
                 uv.setXY(i, u, v);
             }
             uv.needsUpdate = true;
         }
 
-        function addPanel(parent, x, y, z, w, h, d, mat, bevel = BEVEL, partMeta = null) {
+        function addPanel(parent, x, y, z, w, h, d, mat, bevel = BEVEL, partMeta = null, grainOrient = 'horiz', edgeLineMat = null) {
             if (w <= 0.001 || h <= 0.001 || d <= 0.001) return null;
             const r = Math.min(bevel, w * 0.22, h * 0.22, d * 0.22);
             const geo = new RoundedBoxGeometry(w, h, d, 2, r);
-            applyWorldScaleUVs(geo, ++boardIndex);
+            applyWorldScaleUVs(geo, grainOrient, ++boardIndex);
             const mesh = new THREE.Mesh(geo, mat);
             mesh.position.set(x, y, z);
             mesh.castShadow = true;
@@ -895,17 +930,36 @@
                 if (partMeta.id && partMeta.label) partLabelRegistry[partMeta.id] = partMeta.label;
             }
             parent.add(mesh);
+
+            // Subtle PVC edge-banding micro-seam outline so 18mm board edges & joints stay clearly visible on every finish
+            if (edgeLineMat && Math.min(w, h, d) >= 0.012) {
+                const bandBox = new THREE.BoxGeometry(w + 0.0005, h + 0.0005, d + 0.0005);
+                const bandEdges = new THREE.EdgesGeometry(bandBox, 60);
+                bandBox.dispose();
+                const edgeLines = new THREE.LineSegments(bandEdges, edgeLineMat);
+                edgeLines.position.set(x, y, z);
+                parent.add(edgeLines);
+            }
             return mesh;
         }
 
-        function addFloorContactAO(parent, x, z, w, d, opacity = 0.55) {
-            const mesh = new THREE.Mesh(
-                new THREE.PlaneGeometry(w + 0.08, d + 0.08),
+        // Two-layer soft floor contact shadow: tight dark crevice directly under board + wider soft floor penumbra
+        function addFloorContactAO(parent, x, z, w, d, opacity = 0.56) {
+            const tight = new THREE.Mesh(
+                new THREE.PlaneGeometry(w + 0.045, d + 0.045),
                 new THREE.MeshBasicMaterial({ map: tightAoTex, transparent: true, opacity, depthWrite: false })
             );
-            mesh.rotation.x = -Math.PI / 2;
-            mesh.position.set(x, 0.0008, z);
-            parent.add(mesh);
+            tight.rotation.x = -Math.PI / 2;
+            tight.position.set(x, 0.0009, z);
+            parent.add(tight);
+
+            const soft = new THREE.Mesh(
+                new THREE.PlaneGeometry(w + 0.16, d + 0.16),
+                new THREE.MeshBasicMaterial({ map: contactAoTex, transparent: true, opacity: opacity * 0.42, depthWrite: false })
+            );
+            soft.rotation.x = -Math.PI / 2;
+            soft.position.set(x, 0.0006, z);
+            parent.add(soft);
         }
 
         function addChromeHandle(parent, x, y, z, width, mat, vertical = false) {
@@ -913,41 +967,58 @@
             g.position.set(x, y, z);
             const barLen = Math.max(0.095, Math.min(0.145, width));
             const standDepth = 0.019;
-            const barRadius = 0.0046;
+            const barRadius = 0.0044;
+
+            const addEscutcheon = (ex, ey) => {
+                const ringGeo = new THREE.CylinderGeometry(0.0062, 0.0068, 0.0022, 12);
+                ringGeo.rotateX(Math.PI / 2);
+                const ring = new THREE.Mesh(ringGeo, mat);
+                ring.position.set(ex, ey, 0.0011);
+                g.add(ring);
+            };
 
             if (!vertical) {
-                const barGeo = new THREE.CylinderGeometry(barRadius, barRadius, barLen, 14);
-                barGeo.rotateZ(Math.PI / 2);
-                const bar = new THREE.Mesh(barGeo, mat);
+                const bar = new THREE.Mesh(new RoundedBoxGeometry(barLen, barRadius * 2, barRadius * 2, 2, barRadius * 0.8), mat);
                 bar.position.z = standDepth + barRadius;
                 bar.castShadow = true;
                 g.add(bar);
 
-                const postGeo = new THREE.CylinderGeometry(0.0033, 0.0033, standDepth, 10);
+                const postGeo = new THREE.CylinderGeometry(0.0032, 0.0032, standDepth, 10);
                 postGeo.rotateX(Math.PI / 2);
                 [-barLen * 0.34, barLen * 0.34].forEach(px => {
                     const post = new THREE.Mesh(postGeo, mat);
                     post.position.set(px, 0, standDepth * 0.5);
                     post.castShadow = true;
                     g.add(post);
+                    addEscutcheon(px, 0);
                 });
             } else {
-                const barGeo = new THREE.CylinderGeometry(barRadius, barRadius, barLen, 14);
-                const bar = new THREE.Mesh(barGeo, mat);
+                const bar = new THREE.Mesh(new RoundedBoxGeometry(barRadius * 2, barLen, barRadius * 2, 2, barRadius * 0.8), mat);
                 bar.position.z = standDepth + barRadius;
                 bar.castShadow = true;
                 g.add(bar);
 
-                const postGeo = new THREE.CylinderGeometry(0.0033, 0.0033, standDepth, 10);
+                const postGeo = new THREE.CylinderGeometry(0.0032, 0.0032, standDepth, 10);
                 postGeo.rotateX(Math.PI / 2);
                 [-barLen * 0.34, barLen * 0.34].forEach(py => {
                     const post = new THREE.Mesh(postGeo, mat);
                     post.position.set(0, py, standDepth * 0.5);
                     post.castShadow = true;
                     g.add(post);
+                    addEscutcheon(0, py);
                 });
             }
             parent.add(g);
+        }
+
+        // Subtle concealed brushed-steel hinge pin hints inside door hinge gaps
+        function addHingeHints(parent, hx, centerY, doorH, z, mat) {
+            const offset = Math.min(doorH * 0.32, 0.11);
+            [-offset, offset].forEach(dy => {
+                const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.0026, 0.0026, 0.018, 8), mat);
+                pin.position.set(hx, centerY + dy, z);
+                parent.add(pin);
+            });
         }
 
         function addGlide(parent, x, z, h, mat) {
@@ -972,23 +1043,24 @@
             const sideH = underTopY - glideH;
             const bodyMeta = { id: 'body', group: 'body', label: ar ? 'الجسم والأرجل' : 'Frame & legs' };
             const backMeta = { id: 'back', group: 'back', label: ar ? 'الضهر' : 'Back panel' };
+            const bodyEdge = mats.edge('body', 'body');
 
-            addPanel(parent, pedLeftX + T / 2, glideH + sideH / 2, 0, T, sideH, pedD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
-            addPanel(parent, pedLeftX + dw - T / 2, glideH + sideH / 2, 0, T, sideH, pedD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
+            addPanel(parent, pedLeftX + T / 2, glideH + sideH / 2, 0, T, sideH, pedD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
+            addPanel(parent, pedLeftX + dw - T / 2, glideH + sideH / 2, 0, T, sideH, pedD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
 
             addGlide(parent, pedLeftX + T / 2, pedD / 2 - 0.04, glideH, mats.glide);
             addGlide(parent, pedLeftX + T / 2, -pedD / 2 + 0.04, glideH, mats.glide);
             addGlide(parent, pedLeftX + dw - T / 2, pedD / 2 - 0.04, glideH, mats.glide);
             addGlide(parent, pedLeftX + dw - T / 2, -pedD / 2 + 0.04, glideH, mats.glide);
-            addFloorContactAO(parent, pedCenterX, 0, dw, pedD, 0.52);
+            addFloorContactAO(parent, pedCenterX, 0, dw, pedD, 0.56);
 
             const kickH = 0.042;
             const innerW = dw - T * 2;
             const frontThick = T;
             const bodyBottomY = glideH + kickH;
-            addPanel(parent, pedCenterX, bodyBottomY + T / 2, 0, innerW, T, pedD - 0.01, mats.mat('body', 'body', 'horiz'), BEVEL, bodyMeta);
-            addPanel(parent, pedCenterX, glideH + kickH / 2, pedD / 2 - 0.032, innerW, kickH, T, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
-            addPanel(parent, pedCenterX, bodyBottomY + (underTopY - bodyBottomY) / 2, -pedD / 2 + T_BCK / 2 + 0.004, innerW, underTopY - bodyBottomY, T_BCK, mats.mat('back', 'back', 'back'), 0.0008, backMeta);
+            addPanel(parent, pedCenterX, bodyBottomY + T / 2, 0, innerW, T, pedD - 0.01, mats.mat('body', 'body', 'horiz'), BEVEL, bodyMeta, 'horiz', bodyEdge);
+            addPanel(parent, pedCenterX, glideH + kickH / 2, pedD / 2 - 0.032, innerW, kickH, T, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'horiz', bodyEdge);
+            addPanel(parent, pedCenterX, bodyBottomY + (underTopY - bodyBottomY) / 2, -pedD / 2 + T_BCK / 2 + 0.004, innerW, underTopY - bodyBottomY, T_BCK, mats.mat('back', 'back', 'back'), 0.0008, backMeta, 'horiz');
 
             const drawersBottomY = bodyBottomY + T;
             const drawersH = underTopY - drawersBottomY;
@@ -1006,14 +1078,14 @@
                 { id: 'drawer_1', ratio: 0.28, ar: 'الدرج العلوي', en: 'Top drawer' }
             ];
             const usableH = drawersH - topGap - bottomGap - gap * (drawerSpecs.length - 1);
-            const frontW = innerW - 0.005;
+            const frontW = innerW - 0.0055;
             let curY = drawersBottomY + bottomGap;
 
             drawerSpecs.forEach(ds => {
                 const dh = usableH * ds.ratio;
                 const cy = curY + dh / 2;
                 const meta = { id: ds.id, group: 'drawers', label: ar ? ds.ar : ds.en };
-                addPanel(parent, pedCenterX, cy, frontZ, frontW, dh, frontThick, mats.mat(ds.id, 'drawers', 'horiz'), 0.0012, meta);
+                addPanel(parent, pedCenterX, cy, frontZ, frontW, dh, frontThick, mats.mat(ds.id, 'drawers', 'horiz'), BEVEL, meta, 'horiz', mats.edge(ds.id, 'drawers'));
                 if (!allContrast) {
                     addChromeHandle(parent, pedCenterX, cy + dh * 0.03, frontZ + frontThick / 2, frontW * 0.38, mats.handle, false);
                 }
@@ -1028,8 +1100,9 @@
             const topMeta  = { id: 'top',  group: 'top',  label: ar ? 'سطح المكتب' : 'Desktop' };
             const bodyMeta = { id: 'body', group: 'body', label: ar ? 'الجسم والأرجل' : 'Frame & legs' };
             const backMeta = { id: 'back', group: 'back', label: ar ? 'الضهر' : 'Back panel' };
+            const bodyEdge = mats.edge('body', 'body');
 
-            addPanel(parent, 0, topH - T_TOP / 2, 0, W, T_TOP, D, mats.mat('top', 'top', 'horiz'), 0.0014, topMeta);
+            addPanel(parent, 0, topH - T_TOP / 2, 0, W, T_TOP, D, mats.mat('top', 'top', 'horiz'), 0.0016, topMeta, 'horiz', mats.edge('top', 'top'));
 
             const baseD = D - overhangZ * 2;
             const usableBaseW = W - overhangX * 2;
@@ -1044,45 +1117,45 @@
             const sideH = underTopY - glideH;
 
             if (usableBaseW - dw - shelfColW >= 0.42) {
-                addPanel(parent, colRightX - T / 2, glideH + sideH / 2, 0, T, sideH, baseD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
-                addPanel(parent, colCenterX - T / 2, glideH + sideH / 2, baseD / 2 - T / 2, shelfColW - T, sideH, T, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
-                addPanel(parent, colCenterX - T / 2, glideH + sideH / 2, -baseD / 2 + T / 2, shelfColW - T, sideH, T, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
+                addPanel(parent, colRightX - T / 2, glideH + sideH / 2, 0, T, sideH, baseD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
+                addPanel(parent, colCenterX - T / 2, glideH + sideH / 2, baseD / 2 - T / 2, shelfColW - T, sideH, T, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
+                addPanel(parent, colCenterX - T / 2, glideH + sideH / 2, -baseD / 2 + T / 2, shelfColW - T, sideH, T, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
 
                 const shelfInnerD = baseD - T * 2;
                 const shelfW = shelfColW - T;
                 addPanel(parent, colCenterX - T / 2, glideH + T / 2, 0, shelfW, T, shelfInnerD, mats.mat('side_shelf_1', 'side_shelves', 'horiz'), BEVEL, {
                     id: 'side_shelf_1', group: 'side_shelves', label: ar ? 'رف جانبي سفلي' : 'Bottom side shelf'
-                });
+                }, 'horiz', mats.edge('side_shelf_1', 'side_shelves'));
                 for (let i = 1; i <= 2; i++) {
                     const sy = glideH + (sideH * i) / 3;
                     const sid = `side_shelf_${i + 1}`;
                     const lbl = i === 1 ? (ar ? 'رف جانبي أوسط' : 'Middle side shelf') : (ar ? 'رف جانبي علوي' : 'Top side shelf');
                     addPanel(parent, colCenterX - T / 2, sy, 0, shelfW, T, shelfInnerD, mats.mat(sid, 'side_shelves', 'horiz'), BEVEL, {
                         id: sid, group: 'side_shelves', label: lbl
-                    });
+                    }, 'horiz', mats.edge(sid, 'side_shelves'));
                 }
                 addGlide(parent, colLeftX + 0.03, baseD / 2 - 0.04, glideH, mats.glide);
                 addGlide(parent, colLeftX + 0.03, -baseD / 2 + 0.04, glideH, mats.glide);
                 addGlide(parent, colRightX - T / 2, baseD / 2 - 0.04, glideH, mats.glide);
                 addGlide(parent, colRightX - T / 2, -baseD / 2 + 0.04, glideH, mats.glide);
-                addFloorContactAO(parent, colCenterX, 0, shelfColW, baseD, 0.50);
+                addFloorContactAO(parent, colCenterX, 0, shelfColW, baseD, 0.54);
 
                 const kneeSpan = pedLeftX - colRightX;
                 const kneeCenterX = (colRightX + pedLeftX) / 2;
                 const modH = Math.max(0.24, sideH * 0.46);
-                addPanel(parent, kneeCenterX, underTopY - modH / 2, -baseD / 2 + 0.05, kneeSpan, modH, T, mats.mat('back', 'back', 'horiz'), BEVEL, backMeta);
+                addPanel(parent, kneeCenterX, underTopY - modH / 2, -baseD / 2 + 0.05, kneeSpan, modH, T, mats.mat('back', 'back', 'horiz'), BEVEL, backMeta, 'horiz', mats.edge('back', 'back'));
             } else {
                 const leftX = colLeftX + T / 2;
-                addPanel(parent, leftX, glideH + sideH / 2, 0, T, sideH, baseD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
+                addPanel(parent, leftX, glideH + sideH / 2, 0, T, sideH, baseD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
                 addGlide(parent, leftX, baseD / 2 - 0.04, glideH, mats.glide);
                 addGlide(parent, leftX, -baseD / 2 + 0.04, glideH, mats.glide);
-                addFloorContactAO(parent, leftX, 0, 0.05, baseD, 0.48);
+                addFloorContactAO(parent, leftX, 0, 0.05, baseD, 0.52);
 
                 const kneeSpan = pedLeftX - (leftX + T / 2);
                 const kneeCenterX = (leftX + T / 2 + pedLeftX) / 2;
                 if (kneeSpan > 0.05) {
                     const modH = Math.max(0.24, sideH * 0.46);
-                    addPanel(parent, kneeCenterX, underTopY - modH / 2, -baseD / 2 + 0.05, kneeSpan, modH, T, mats.mat('back', 'back', 'horiz'), BEVEL, backMeta);
+                    addPanel(parent, kneeCenterX, underTopY - modH / 2, -baseD / 2 + 0.05, kneeSpan, modH, T, mats.mat('back', 'back', 'horiz'), BEVEL, backMeta, 'horiz', mats.edge('back', 'back'));
                 }
             }
         }
@@ -1099,26 +1172,28 @@
             const hutchBodyMeta = { id: 'hutch_body', group: 'hutch_body', label: ar ? 'إطار المكتبة' : 'Hutch frame' };
             const hutchDoorMeta = { id: 'hutch_door', group: 'hutch_door', label: ar ? 'الضلفة العلوية' : 'Upper door' };
             const backMeta      = { id: 'back',       group: 'back',       label: ar ? 'الضهر' : 'Back panel' };
+            const bodyEdge = mats.edge('body', 'body');
+            const hutchEdge = mats.edge('hutch_body', 'hutch_body');
 
-            addPanel(parent, 0, deskH - T_TOP / 2, 0, W, T_TOP, D, mats.mat('top', 'top', 'horiz'), 0.0014, topMeta);
+            addPanel(parent, 0, deskH - T_TOP / 2, 0, W, T_TOP, D, mats.mat('top', 'top', 'horiz'), 0.0016, topMeta, 'horiz', mats.edge('top', 'top'));
 
             const dw = Math.min(0.42, Math.max(0.32, W * 0.30));
             const pedLeftX = W / 2 - 0.008 - dw;
             addDrawerPedestal(parent, pedLeftX, dw, baseD, underTopY, glideH, mats);
 
             const leftX = -W / 2 + 0.008 + T / 2;
-            addPanel(parent, leftX, glideH + sideH / 2, 0, T, sideH, baseD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
+            addPanel(parent, leftX, glideH + sideH / 2, 0, T, sideH, baseD, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
             addGlide(parent, leftX, baseD / 2 - 0.04, glideH, mats.glide);
             addGlide(parent, leftX, -baseD / 2 + 0.04, glideH, mats.glide);
-            addFloorContactAO(parent, leftX, 0, 0.05, baseD, 0.48);
+            addFloorContactAO(parent, leftX, 0, 0.05, baseD, 0.52);
 
             const kneeLeft = leftX + T / 2;
             const kneeSpan = pedLeftX - kneeLeft;
             const kneeCenterX = (kneeLeft + pedLeftX) / 2;
             if (kneeSpan > 0.05) {
                 const modH = Math.max(0.24, sideH * 0.44);
-                addPanel(parent, kneeCenterX, underTopY - modH / 2, -baseD / 2 + 0.055, kneeSpan, modH, T, mats.mat('back', 'back', 'horiz'), BEVEL, backMeta);
-                addPanel(parent, kneeCenterX, glideH + 0.14, -baseD / 2 + 0.14, kneeSpan, T, 0.16, mats.mat('body', 'body', 'horiz'), BEVEL, bodyMeta);
+                addPanel(parent, kneeCenterX, underTopY - modH / 2, -baseD / 2 + 0.055, kneeSpan, modH, T, mats.mat('back', 'back', 'horiz'), BEVEL, backMeta, 'horiz', mats.edge('back', 'back'));
+                addPanel(parent, kneeCenterX, glideH + 0.14, -baseD / 2 + 0.14, kneeSpan, T, 0.16, mats.mat('body', 'body', 'horiz'), BEVEL, bodyMeta, 'horiz', bodyEdge);
             }
 
             const upH = Math.max(0.55, H - deskH);
@@ -1127,11 +1202,11 @@
             const baseY = deskH;
             const crownH = Math.min(0.075, upH * 0.10);
 
-            addPanel(parent, -W / 2 + T / 2, baseY + upH / 2, hutchZ, T, upH, hutchD, mats.mat('hutch_body', 'hutch_body', 'vert'), BEVEL, hutchBodyMeta);
-            addPanel(parent, W / 2 - T / 2, baseY + upH / 2, hutchZ, T, upH, hutchD, mats.mat('hutch_body', 'hutch_body', 'vert'), BEVEL, hutchBodyMeta);
-            addPanel(parent, 0, baseY + upH - T / 2, hutchZ, W - T * 2, T, hutchD, mats.mat('hutch_body', 'hutch_body', 'horiz'), BEVEL, hutchBodyMeta);
-            addPanel(parent, 0, baseY + upH - crownH / 2, hutchZ + hutchD / 2 - T / 2, W - T * 2, crownH, T, mats.mat('hutch_body', 'hutch_body', 'horiz'), BEVEL, hutchBodyMeta);
-            addPanel(parent, 0, baseY + upH / 2, hutchZ - hutchD / 2 + T_BCK / 2 + 0.003, W - T * 1.4, upH - T * 1.2, T_BCK, mats.mat('back', 'back', 'back'), 0.0008, backMeta);
+            addPanel(parent, -W / 2 + T / 2, baseY + upH / 2, hutchZ, T, upH, hutchD, mats.mat('hutch_body', 'hutch_body', 'vert'), BEVEL, hutchBodyMeta, 'vert', hutchEdge);
+            addPanel(parent, W / 2 - T / 2, baseY + upH / 2, hutchZ, T, upH, hutchD, mats.mat('hutch_body', 'hutch_body', 'vert'), BEVEL, hutchBodyMeta, 'vert', hutchEdge);
+            addPanel(parent, 0, baseY + upH - T / 2, hutchZ, W - T * 2, T, hutchD, mats.mat('hutch_body', 'hutch_body', 'horiz'), BEVEL, hutchBodyMeta, 'horiz', hutchEdge);
+            addPanel(parent, 0, baseY + upH - crownH / 2, hutchZ + hutchD / 2 - T / 2, W - T * 2, crownH, T, mats.mat('hutch_body', 'hutch_body', 'horiz'), BEVEL, hutchBodyMeta, 'horiz', hutchEdge);
+            addPanel(parent, 0, baseY + upH / 2, hutchZ - hutchD / 2 + T_BCK / 2 + 0.003, W - T * 1.4, upH - T * 1.2, T_BCK, mats.mat('back', 'back', 'back'), 0.0008, backMeta, 'horiz');
 
             const innerW = W - T * 2;
             const innerTopY = baseY + upH - crownH;
@@ -1150,7 +1225,7 @@
             const leftDivX = -innerW / 2 + leftColW + T / 2;
             const rightDivX = innerW / 2 - rightCabW - T / 2;
 
-            addPanel(parent, leftDivX, baseY + innerH / 2, shelfZ, T, innerH, shelfD, mats.mat('hutch_body', 'hutch_body', 'vert'), BEVEL, hutchBodyMeta);
+            addPanel(parent, leftDivX, baseY + innerH / 2, shelfZ, T, innerH, shelfD, mats.mat('hutch_body', 'hutch_body', 'vert'), BEVEL, hutchBodyMeta, 'vert', hutchEdge);
 
             let shelfCounter = 0;
             const leftCubbies = Math.max(3, Math.round(innerH / 0.24));
@@ -1160,7 +1235,7 @@
                 const sid = `hutch_shelf_${++shelfCounter}`;
                 addPanel(parent, leftCenterX, sy, shelfZ, leftColW, T, shelfD, mats.mat(sid, 'hutch_shelves', 'horiz'), BEVEL, {
                     id: sid, group: 'hutch_shelves', label: ar ? `رف جانبي علوي ${i}` : `Left upper shelf ${i}`
-                });
+                }, 'horiz', mats.edge(sid, 'hutch_shelves'));
             }
 
             const rightSpanW = innerW - leftColW - T;
@@ -1168,9 +1243,9 @@
             const mainShelfId = `hutch_shelf_${++shelfCounter}`;
             addPanel(parent, rightSpanCenterX, upperFloorY, shelfZ, rightSpanW, T, shelfD, mats.mat(mainShelfId, 'hutch_shelves', 'horiz'), BEVEL, {
                 id: mainShelfId, group: 'hutch_shelves', label: ar ? 'الرف الرئيسي العلوي' : 'Main upper shelf'
-            });
+            }, 'horiz', mats.edge(mainShelfId, 'hutch_shelves'));
 
-            addPanel(parent, rightDivX, upperFloorY + upperRowH / 2, shelfZ, T, upperRowH, shelfD, mats.mat('hutch_body', 'hutch_body', 'vert'), BEVEL, hutchBodyMeta);
+            addPanel(parent, rightDivX, upperFloorY + upperRowH / 2, shelfZ, T, upperRowH, shelfD, mats.mat('hutch_body', 'hutch_body', 'vert'), BEVEL, hutchBodyMeta, 'vert', hutchEdge);
 
             if (midColW > 0.14) {
                 const midCenterX = (leftDivX + T / 2 + rightDivX - T / 2) / 2;
@@ -1180,17 +1255,18 @@
                     const sid = `hutch_shelf_${++shelfCounter}`;
                     addPanel(parent, midCenterX, sy, shelfZ, midColW, T, shelfD, mats.mat(sid, 'hutch_shelves', 'horiz'), BEVEL, {
                         id: sid, group: 'hutch_shelves', label: ar ? `رف أوسط ${s}` : `Center shelf ${s}`
-                    });
+                    }, 'horiz', mats.edge(sid, 'hutch_shelves'));
                 }
             }
 
             const cabCenterX = rightDivX + T / 2 + rightCabW / 2;
             const doorH = upperRowH - T * 0.5 - 0.008;
-            const doorW = rightCabW - 0.006;
+            const doorW = rightCabW - 0.007;
             const doorZ = hutchZ + hutchD / 2 - T / 2 - 0.002;
             const doorContrasts = mats.hexOf('hutch_door', 'hutch_door') !== mats.hexOf('hutch_body', 'hutch_body');
-            addPanel(parent, cabCenterX, upperFloorY + upperRowH / 2, doorZ - T / 2 - 0.006, doorW - 0.006, doorH - 0.006, 0.006, mats.darkGap, 0.0005);
-            addPanel(parent, cabCenterX, upperFloorY + upperRowH / 2, doorZ, doorW, doorH, T, mats.mat('hutch_door', 'hutch_door', 'horiz'), 0.0012, hutchDoorMeta);
+            addPanel(parent, cabCenterX, upperFloorY + upperRowH / 2, doorZ - T / 2 - 0.006, doorW - 0.005, doorH - 0.005, 0.006, mats.darkGap, 0.0005);
+            addPanel(parent, cabCenterX, upperFloorY + upperRowH / 2, doorZ, doorW, doorH, T, mats.mat('hutch_door', 'hutch_door', 'horiz'), BEVEL, hutchDoorMeta, 'horiz', mats.edge('hutch_door', 'hutch_door'));
+            addHingeHints(parent, cabCenterX + doorW / 2 + 0.002, upperFloorY + upperRowH / 2, doorH, doorZ - 0.002, mats.hinge);
             if (!doorContrasts) {
                 addChromeHandle(parent, cabCenterX - doorW / 2 + 0.032, upperFloorY + upperRowH / 2, doorZ + T / 2, Math.min(0.11, doorH * 0.35), mats.handle, true);
             }
@@ -1205,20 +1281,21 @@
             const bodyMeta = { id: 'body',     group: 'body',     label: ar ? 'الإطار الخارجي' : 'Outer frame' };
             const divMeta  = { id: 'dividers', group: 'dividers', label: ar ? 'القواطع الرأسية' : 'Dividers' };
             const backMeta = { id: 'back',     group: 'back',     label: ar ? 'الضهر' : 'Back panel' };
+            const bodyEdge = mats.edge('body', 'body');
 
-            addPanel(parent, -W / 2 + T / 2, glideH + sideH / 2, 0, T, sideH, D, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
-            addPanel(parent, W / 2 - T / 2, glideH + sideH / 2, 0, T, sideH, D, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
+            addPanel(parent, -W / 2 + T / 2, glideH + sideH / 2, 0, T, sideH, D, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
+            addPanel(parent, W / 2 - T / 2, glideH + sideH / 2, 0, T, sideH, D, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
             addGlide(parent, -W / 2 + T / 2, D / 2 - 0.04, glideH, mats.glide);
             addGlide(parent, W / 2 - T / 2, D / 2 - 0.04, glideH, mats.glide);
             addGlide(parent, -W / 2 + T / 2, -D / 2 + 0.04, glideH, mats.glide);
             addGlide(parent, W / 2 - T / 2, -D / 2 + 0.04, glideH, mats.glide);
-            addFloorContactAO(parent, 0, 0, W, D, 0.54);
+            addFloorContactAO(parent, 0, 0, W, D, 0.56);
 
             const innerW = W - T * 2;
-            addPanel(parent, 0, H - T / 2, 0, innerW, T, D, mats.mat('body', 'body', 'horiz'), BEVEL, bodyMeta);
-            addPanel(parent, 0, baseY + T / 2, 0, innerW, T, D, mats.mat('body', 'body', 'horiz'), BEVEL, bodyMeta);
-            addPanel(parent, 0, glideH + kickH / 2, D / 2 - 0.025, innerW, kickH, T, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
-            addPanel(parent, 0, baseY + (H - baseY) / 2, -D / 2 + T_BCK / 2 + 0.005, innerW, H - baseY - T, T_BCK, mats.mat('back', 'back', 'back'), 0.0008, backMeta);
+            addPanel(parent, 0, H - T / 2, 0, innerW, T, D, mats.mat('body', 'body', 'horiz'), BEVEL, bodyMeta, 'horiz', bodyEdge);
+            addPanel(parent, 0, baseY + T / 2, 0, innerW, T, D, mats.mat('body', 'body', 'horiz'), BEVEL, bodyMeta, 'horiz', bodyEdge);
+            addPanel(parent, 0, glideH + kickH / 2, D / 2 - 0.025, innerW, kickH, T, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'horiz', bodyEdge);
+            addPanel(parent, 0, baseY + (H - baseY) / 2, -D / 2 + T_BCK / 2 + 0.005, innerW, H - baseY - T, T_BCK, mats.mat('back', 'back', 'back'), 0.0008, backMeta, 'horiz');
 
             const innerH = H - baseY - T * 2;
             const shelfD = D - 0.014;
@@ -1228,7 +1305,7 @@
 
             for (let c = 1; c < cols; c++) {
                 const x = -innerW / 2 + (innerW * c) / cols;
-                addPanel(parent, x, baseY + T + innerH / 2, shelfZ, T, innerH, shelfD, mats.mat('dividers', 'dividers', 'vert'), BEVEL, divMeta);
+                addPanel(parent, x, baseY + T + innerH / 2, shelfZ, T, innerH, shelfD, mats.mat('dividers', 'dividers', 'vert'), BEVEL, divMeta, 'vert', mats.edge('dividers', 'dividers'));
             }
 
             const colW = (innerW - T * (cols - 1)) / cols;
@@ -1238,7 +1315,7 @@
                     const cx = -innerW / 2 + colW / 2 + c * (colW + T);
                     const sid = `case_shelf_${r}_${c + 1}`;
                     const lbl = cols > 1 ? (ar ? `رف صف ${r} - عمود ${c + 1}` : `Shelf R${r} C${c + 1}`) : (ar ? `رف ${r}` : `Shelf ${r}`);
-                    addPanel(parent, cx, y, shelfZ, colW, T, shelfD, mats.mat(sid, 'shelves', 'horiz'), BEVEL, { id: sid, group: 'shelves', label: lbl });
+                    addPanel(parent, cx, y, shelfZ, colW, T, shelfD, mats.mat(sid, 'shelves', 'horiz'), BEVEL, { id: sid, group: 'shelves', label: lbl }, 'horiz', mats.edge(sid, 'shelves'));
                 }
             }
         }
@@ -1251,6 +1328,7 @@
             const topMeta  = { id: 'top',  group: 'top',  label: ar ? 'السطح العلوي' : 'Top surface' };
             const bodyMeta = { id: 'body', group: 'body', label: ar ? 'جسم الوحدة' : 'Cabinet body' };
             const backMeta = { id: 'back', group: 'back', label: ar ? 'الضهر' : 'Back panel' };
+            const bodyEdge = mats.edge('body', 'body');
 
             const legInsetX = Math.min(0.11, W * 0.10);
             const legInsetZ = Math.min(0.065, D * 0.18);
@@ -1264,11 +1342,11 @@
 
             const carcassD = D - T;
             const carcassZ = -T / 2;
-            addPanel(parent, 0, legH + bodyH - T_TOP / 2, 0, W, T_TOP, D, mats.mat('top', 'top', 'horiz'), 0.0014, topMeta);
-            addPanel(parent, 0, legH + T / 2, 0, W, T, D, mats.mat('body', 'body', 'horiz'), 0.0012, bodyMeta);
-            addPanel(parent, -W / 2 + T / 2, bodyY, 0, T, bodyH - T_TOP - T, D, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
-            addPanel(parent, W / 2 - T / 2, bodyY, 0, T, bodyH - T_TOP - T, D, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
-            addPanel(parent, 0, bodyY, -D / 2 + T_BCK / 2 + 0.005, W - T * 1.4, bodyH - T * 1.6, T_BCK, mats.mat('back', 'back', 'back'), 0.0008, backMeta);
+            addPanel(parent, 0, legH + bodyH - T_TOP / 2, 0, W, T_TOP, D, mats.mat('top', 'top', 'horiz'), 0.0016, topMeta, 'horiz', mats.edge('top', 'top'));
+            addPanel(parent, 0, legH + T / 2, 0, W, T, D, mats.mat('body', 'body', 'horiz'), BEVEL, bodyMeta, 'horiz', bodyEdge);
+            addPanel(parent, -W / 2 + T / 2, bodyY, 0, T, bodyH - T_TOP - T, D, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
+            addPanel(parent, W / 2 - T / 2, bodyY, 0, T, bodyH - T_TOP - T, D, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
+            addPanel(parent, 0, bodyY, -D / 2 + T_BCK / 2 + 0.005, W - T * 1.4, bodyH - T * 1.6, T_BCK, mats.mat('back', 'back', 'back'), 0.0008, backMeta, 'horiz');
 
             const innerW = W - T * 2;
             const innerH = bodyH - T_TOP - T;
@@ -1278,7 +1356,7 @@
 
             for (let c = 1; c < cols; c++) {
                 const x = -innerW / 2 + colW * c + T * (c - 0.5);
-                addPanel(parent, x, innerCenterY, carcassZ, T, innerH, carcassD - 0.008, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta);
+                addPanel(parent, x, innerCenterY, carcassZ, T, innerH, carcassD - 0.008, mats.mat('body', 'body', 'vert'), BEVEL, bodyMeta, 'vert', bodyEdge);
             }
 
             const bodyHex = mats.hexOf('body', 'body');
@@ -1293,13 +1371,15 @@
                     const doorLabel = c === 0 ? (ar ? 'الضلفة اليسار' : 'Left door') : (ar ? 'الضلفة اليمين' : 'Right door');
                     const doorContrasts = mats.hexOf(doorId, 'doors') !== bodyHex;
                     addPanel(parent, cx, innerCenterY, D / 2 - T - 0.006, colW - 0.004, innerH - 0.004, 0.007, mats.darkGap, 0.0005);
-                    const doorGap = doorContrasts ? 0.007 : 0.004;
+                    const doorGap = doorContrasts ? 0.007 : 0.0045;
                     const doorW = colW - doorGap * 2;
                     const doorH = innerH - doorGap * 2;
                     const doorZ = D / 2 - T / 2 - 0.002;
-                    addPanel(parent, cx, innerCenterY, doorZ, doorW, doorH, T, mats.mat(doorId, 'doors', 'horiz'), 0.0012, {
+                    addPanel(parent, cx, innerCenterY, doorZ, doorW, doorH, T, mats.mat(doorId, 'doors', 'horiz'), BEVEL, {
                         id: doorId, group: 'doors', label: doorLabel
-                    });
+                    }, 'horiz', mats.edge(doorId, 'doors'));
+                    const hingeSide = c === 0 ? -1 : 1;
+                    addHingeHints(parent, cx + hingeSide * (doorW / 2 + 0.002), innerCenterY, doorH, doorZ - 0.002, mats.hinge);
                     if (!doorContrasts) {
                         const handleSide = c === 0 ? 1 : -1;
                         const hx = cx + handleSide * (doorW / 2 - 0.034);
@@ -1313,7 +1393,7 @@
                             const sid = `tv_shelf_${++tvShelfIdx}`;
                             addPanel(parent, cx, sy, carcassZ + 0.004, colW - 0.002, T, carcassD - 0.012, mats.mat(sid, 'shelves', 'horiz'), BEVEL, {
                                 id: sid, group: 'shelves', label: ar ? `رف مفتوح ${tvShelfIdx}` : `Open shelf ${tvShelfIdx}`
-                            });
+                            }, 'horiz', mats.edge(sid, 'shelves'));
                         }
                     }
                     const portGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.012, 16);
@@ -1323,6 +1403,93 @@
                     parent.add(port);
                 }
             }
+        }
+
+        // Optional Modern Office Chair Scale Reference (OFF by default on mobile!)
+        let showChair = !isMobile;
+        const chairMats = {
+            shell: new THREE.MeshPhysicalMaterial({ color: 0xcfd2cc, roughness: 0.55, metalness: 0.0, clearcoat: 0.18, clearcoatRoughness: 0.42 }),
+            fabric: new THREE.MeshStandardMaterial({ color: 0x5d646b, roughness: 0.90, metalness: 0.0 })
+        };
+
+        function buildScaleChair(kind, W, D) {
+            disposeGroup(chairGroup);
+            if (!showChair) return;
+
+            const g = new THREE.Group();
+            const seatY = 0.46; // True ergonomic 46 cm office chair seat height
+
+            // 5-star swivel base with casters & floor contact AO
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.034, 0.045, 16), blackMetalMat);
+            hub.position.y = 0.075; hub.castShadow = true;
+            g.add(hub);
+            const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.024, seatY - 0.10, 14), chromeHandleMat);
+            piston.position.y = 0.075 + (seatY - 0.10) / 2; piston.castShadow = true;
+            g.add(piston);
+
+            for (let i = 0; i < 5; i++) {
+                const ang = (i * Math.PI * 2) / 5;
+                const armLen = 0.27;
+                const arm = new THREE.Mesh(new RoundedBoxGeometry(0.024, 0.020, armLen, 1, 0.005), blackMetalMat);
+                arm.position.set(Math.sin(ang) * armLen * 0.5, 0.068, Math.cos(ang) * armLen * 0.5);
+                arm.rotation.y = ang;
+                arm.castShadow = true;
+                g.add(arm);
+
+                const caster = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.023, 0.026, 12), glideMat);
+                caster.rotation.z = Math.PI / 2;
+                caster.position.set(Math.sin(ang) * (armLen - 0.015), 0.024, Math.cos(ang) * (armLen - 0.015));
+                caster.castShadow = true;
+                g.add(caster);
+            }
+
+            // Molded ergonomic seat pan + upholstered cushion (45 × 43 cm)
+            const seatPan = new THREE.Mesh(new RoundedBoxGeometry(0.45, 0.028, 0.43, 2, 0.012), chairMats.shell);
+            seatPan.position.set(0, seatY, 0); seatPan.castShadow = true; seatPan.receiveShadow = true;
+            g.add(seatPan);
+            const cushion = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.032, 0.40, 2, 0.014), chairMats.fabric);
+            cushion.position.set(0, seatY + 0.024, 0.005); cushion.castShadow = true; cushion.receiveShadow = true;
+            g.add(cushion);
+
+            // Curved backrest (reaches ~84 cm total height) + spine bracket
+            const spine = new THREE.Mesh(new RoundedBoxGeometry(0.065, 0.24, 0.018, 1, 0.004), blackMetalMat);
+            spine.position.set(0, seatY + 0.11, -0.205); spine.rotation.x = -0.14; spine.castShadow = true;
+            g.add(spine);
+            const backShell = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.34, 0.034, 2, 0.014), chairMats.shell);
+            backShell.position.set(0, seatY + 0.22, -0.20); backShell.rotation.x = -0.12; backShell.castShadow = true; backShell.receiveShadow = true;
+            g.add(backShell);
+            const backPad = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.29, 0.022, 2, 0.010), chairMats.fabric);
+            backPad.position.set(0, seatY + 0.22, -0.184); backPad.rotation.x = -0.12; backPad.castShadow = true;
+            g.add(backPad);
+
+            // Slim sculpted armrests
+            [-0.235, 0.235].forEach(ax => {
+                const post = new THREE.Mesh(new RoundedBoxGeometry(0.018, 0.19, 0.024, 1, 0.004), blackMetalMat);
+                post.position.set(ax, seatY + 0.095, -0.02); post.castShadow = true;
+                g.add(post);
+                const rest = new THREE.Mesh(new RoundedBoxGeometry(0.042, 0.016, 0.24, 2, 0.006), blackMetalMat);
+                rest.position.set(ax, seatY + 0.19, 0.01); rest.castShadow = true;
+                g.add(rest);
+            });
+
+            // Position naturally relative to each furniture type
+            let cx, cz, ry;
+            if (kind === 'desk' || kind === 'shelf') {
+                // Slightly angled in front of knee-space opening (left of right drawer pedestal)
+                const dw = Math.min(0.42, Math.max(0.32, W * 0.30));
+                const leftOffset = kind === 'desk' && W >= 1.10 ? Math.min(0.24, Math.max(0.18, W * 0.17)) : 0.03;
+                cx = (-W / 2 + leftOffset + (W / 2 - dw)) / 2;
+                cz = D / 2 + 0.25;
+                ry = Math.PI - 0.24; // facing desk, angled naturally
+            } else {
+                cx = -W / 2 - 0.42;
+                cz = 0.08;
+                ry = 0.32;
+            }
+            g.position.set(cx, 0, cz);
+            g.rotation.y = ry;
+            chairGroup.add(g);
+            addFloorContactAO(chairGroup, cx, cz, 0.54, 0.54, 0.40);
         }
 
         // Props
@@ -1730,6 +1897,18 @@
         });
         utilGroup.appendChild(propsBtn);
 
+        const chairBtn = document.createElement('button');
+        chairBtn.type = 'button';
+        chairBtn.className = 'nb-3d-btn' + (showChair ? ' is-active' : '');
+        chairBtn.textContent = ar ? 'كرسي' : 'Chair';
+        chairBtn.title = ar ? 'إظهار كرسي مكتب كمقياس حجم حقيقي' : 'Toggle office chair scale reference';
+        chairBtn.addEventListener('click', () => {
+            showChair = !showChair;
+            chairBtn.classList.toggle('is-active', showChair);
+            rebuild(false);
+        });
+        utilGroup.appendChild(chairBtn);
+
         const dimBtn = document.createElement('button');
         dimBtn.type = 'button';
         dimBtn.className = 'nb-3d-btn is-active';
@@ -1839,8 +2018,9 @@
             else if (kind === 'tv') buildTvUnit(furnitureGroup, W, D, H, mats);
 
             buildProps(kind, W, D, H);
+            buildScaleChair(kind, W, D);
 
-            const sc = Math.max(W, D, H, 1.0) * 1.15;
+            const sc = Math.max(W + (showChair ? 0.5 : 0), D + (showChair ? 0.5 : 0), H, 1.0) * 1.15;
             keyLight.shadow.camera.left = -sc;
             keyLight.shadow.camera.right = sc;
             keyLight.shadow.camera.top = sc;
