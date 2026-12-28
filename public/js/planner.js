@@ -442,6 +442,8 @@
         renderer.toneMappingExposure = 1.00;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        // Shadows only change when the furniture changes, not when the camera turns
+        renderer.shadowMap.autoUpdate = false;
         renderer.domElement.className = 'nb-canvas';
         renderer.domElement.setAttribute('aria-label', ar ? 'معاينة ثلاثية الأبعاد واقعية للقطعة' : 'Photorealistic interactive 3D preview');
         stage.prepend(renderer.domElement);
@@ -455,6 +457,22 @@
         let needsRender = true;
         let isDragging = false;
         let dampingFrames = 0;
+
+        // While the view is moving, draw at 1x resolution; return to full sharpness when it settles
+        let lowRes = false;
+        let sharpTimer = 0;
+        function setLowRes(on) {
+            if (lowRes === on || maxDpr <= 1 || (window.devicePixelRatio || 1) <= 1) return;
+            lowRes = on;
+            renderer.setPixelRatio(on ? 1 : Math.min(window.devicePixelRatio, maxDpr));
+            renderer.setSize(stage.clientWidth || 560, stage.clientHeight || 460, false);
+            requestRender();
+        }
+        function markInteracting() {
+            setLowRes(true);
+            clearTimeout(sharpTimer);
+            sharpTimer = setTimeout(() => setLowRes(false), 250);
+        }
 
         function requestRender() {
             needsRender = true;
@@ -520,6 +538,10 @@
         controls.maxPolarAngle = Math.PI / 2 - 0.02;
 
         controls.addEventListener('change', () => requestRender());
+        // Phones: a vertical swipe scrolls the page, a horizontal swipe turns the model
+        if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+            renderer.domElement.style.touchAction = 'pan-y';
+        }
 
         // Balanced daylight studio lighting: preserves highlight detail on Pure White & edge sheen on Matte Black
         const hemiLight = new THREE.HemisphereLight(0xfaf8f4, 0xcbc4b8, 0.50);
@@ -1961,6 +1983,7 @@
         }
 
         function flashPartHighlight(targetId) {
+            flushRebuild();
             highlightPartId = targetId;
             highlightUntil = performance.now() + 950;
             disposeGroup(highlightGroup);
@@ -1999,7 +2022,24 @@
             flashPartHighlight(activePartId);
         });
 
+        // Slider drags fire many events per frame: rebuild at most once per frame
+        let rebuildQueued = 0;
+        let queuedReframe = false;
         function rebuild(reframe = false) {
+            queuedReframe = queuedReframe === 'instant' ? 'instant' : (reframe || queuedReframe);
+            if (!rebuildQueued) rebuildQueued = requestAnimationFrame(flushRebuild);
+        }
+        function flushRebuild() {
+            if (!rebuildQueued) return;
+            cancelAnimationFrame(rebuildQueued);
+            rebuildQueued = 0;
+            const reframe = queuedReframe;
+            queuedReframe = false;
+            if (reframe !== 'instant') markInteracting();
+            buildScene(reframe);
+        }
+
+        function buildScene(reframe) {
             const kind = checked('piece').value;
             const colour = checked('colour').value;
             const [wCm, dCm, hCm] = getDims();
@@ -2029,6 +2069,7 @@
             broadAoPlane.scale.set(W * 1.55, D * 1.75, 1);
 
             buildDimensionLines(W, D, H);
+            renderer.shadowMap.needsUpdate = true;
             dimLabels.w.textContent = `${wCm} ${cm}`;
             dimLabels.d.textContent = `${dCm} ${cm}`;
             dimLabels.h.textContent = `${hCm} ${cm}`;
@@ -2090,6 +2131,7 @@
 
             const prevPos = camera.position.clone();
             controls.update();
+            if (prevPos.distanceToSquared(camera.position) > 1e-6 || camTween) markInteracting();
             if (isDragging || prevPos.distanceToSquared(camera.position) > 1e-8) {
                 needsRender = true;
                 keepGoing = true;
@@ -2120,7 +2162,7 @@
                 updateDimBadges();
             }
 
-            if (keepGoing) {
+            if (keepGoing && !rafId) {
                 rafId = requestAnimationFrame(renderLoop);
             }
         }
